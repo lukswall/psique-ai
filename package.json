@@ -13,6 +13,8 @@
     "lint:web": "pnpm --filter web lint",
     "typecheck:web": "pnpm --filter web typecheck",
     "test:web": "pnpm --filter web test",
+    "storybook:web": "pnpm --filter web storybook",
+    "build:storybook": "pnpm --filter web build-storybook",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

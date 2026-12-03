@@ -2,5 +2,16 @@ packages:
   - "apps/*"
 
 allowBuilds:
+  esbuild: true
   sharp: false
   unrs-resolver: false
+
+minimumReleaseAgeExclude:
+  - "@storybook/addon-a11y@11.0.2"
+  - "@storybook/addon-docs@11.0.2"
+  - "@storybook/builder-vite@11.0.2"
+  - "@storybook/nextjs-vite@11.0.2"
+  - "@storybook/react-vite@11.0.2"
+  - "@storybook/react@11.0.2"
+  - storybook@11.0.2
+  - vite-plugin-storybook-nextjs@11.0.2

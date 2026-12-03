@@ -14,29 +14,38 @@
 - Vitest + RTL + vitest-axe: 2 testes passando.
 - FastAPI 0.165.1, Pydantic 2.14.4, SQLAlchemy 2.1.9, Alembic.
 - Healthcheck, request ID, CORS, logging e tratamento básico.
+- Headers de segurança no Next.js (CSP, HSTS em produção, frame deny) e na API.
 - Modelos iniciais: organizations, users, memberships, audit_events.
 - Migration inicial `0001_initial`.
-- Pytest: 8 testes passando, 97% de cobertura.
+- Pytest: 9 testes passando, 97% de cobertura.
 - Ruff e Mypy strict passando.
 - Documentação inicial e ADRs.
 - Workflows de CI, segurança, Sonar e Dependabot.
 - Templates de PR e issues.
+- Storybook 11 com addon de acessibilidade e stories de Button, Badge e Card.
 - Agentes OpenCode configurados.
 
 ## Validações executadas
 
 | Comando | Resultado |
 |---|---|
+| `pnpm install --frozen-lockfile` | OK |
 | `pnpm --filter web typecheck` | OK |
 | `pnpm --filter web test` | 2 testes OK |
 | `pnpm --filter web lint` | OK |
 | `pnpm --filter web build` | OK |
+| `pnpm --filter web build-storybook` | OK |
+| `uv sync --frozen` | OK |
 | `uv run ruff check .` | OK |
+| `uv run ruff format --check .` | OK |
 | `uv run mypy app` | OK |
-| `uv run pytest --cov=app` | 8 testes, 97% |
+| `uv run pytest --cov=app` | 9 testes, 97% |
+| `uv run alembic history` | Cadeia `0001_initial` válida |
+| YAML dos workflows | OK |
 
 ## Bloqueios
 
+- Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
 - Repositório remoto no GitHub não criado (requer autorização de conta).
 - Projeto Supabase staging não criado (requer conta/credenciais).
 - Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
@@ -46,9 +55,10 @@
 ## Próximo passo
 
 1. Autorizar criação do repositório remoto privado e push inicial.
-2. Criar projeto Supabase staging e configurar Auth/RLS.
-3. Conectar CI e Sonar.
-4. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
+2. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
+3. Criar projeto Supabase staging e configurar Auth/RLS.
+4. Conectar CI e Sonar.
+5. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
 
 ## Decisões recentes
 

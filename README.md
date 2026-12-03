@@ -18,7 +18,7 @@ O produto organiza casos, instrumentos, resultados corrigidos e interpretacoes c
 
 | Camada | Tecnologia |
 |---|---|
-| Web | Next.js (App Router), React, TypeScript strict, Tailwind, shadcn/ui |
+| Web | Next.js (App Router), React, TypeScript strict, Tailwind, shadcn/ui, Storybook |
 | API | FastAPI, Pydantic, SQLAlchemy, Alembic, Python 3.12 |
 | Banco | PostgreSQL (Supabase), RLS, pgvector no futuro |
 | Auth/Storage | Supabase Auth e Storage privado |
@@ -80,6 +80,7 @@ Variaveis de ambiente: copie `.env.example` para `.env` em cada app. Nunca commi
 | `pnpm lint:web` | ESLint |
 | `pnpm typecheck:web` | TypeScript |
 | `pnpm test:web` | Vitest |
+| `pnpm storybook:web` | Storybook em `localhost:6006` |
 | `pnpm format` | Prettier |
 | `uv run pytest` | Testes da API |
 | `uv run ruff check .` | Lint da API |
