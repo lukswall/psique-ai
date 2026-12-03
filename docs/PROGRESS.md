@@ -57,7 +57,7 @@
 
 - Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
 - Projeto Supabase staging não criado (requer conta/credenciais).
-- Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
+- Sonar, Sentry, IA, assinatura e pagamento não configurados.
 - CodeQL e dependency review exigem GitHub Advanced Security em repositório privado; jobs condicionados a `CODESCAN_ENABLED`.
 - Sonar aguarda `SONAR_ENABLED` e token.
 - Vercel: projeto duplicado `psique-ai` com root directory nulo falha em PRs; o projeto `web` está correto.
