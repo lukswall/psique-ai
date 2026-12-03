@@ -10,13 +10,13 @@ jobs:
     if: ${{ vars.SONAR_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: pnpm/action-setup@v4
         with:
           version: 12.26.0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: pnpm
@@ -29,6 +29,6 @@ jobs:
         working-directory: apps/api
       - run: uv run pytest --cov=app --cov-report=xml
         working-directory: apps/api
-      - uses: SonarSource/sonarcloud-github-action@v3
+      - uses: SonarSource/sonarcloud-github-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

@@ -24,6 +24,8 @@
 - Templates de PR e issues.
 - Storybook 11 com addon de acessibilidade e stories de Button, Badge e Card.
 - Agentes OpenCode configurados.
+- Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
+- CI Web e CI API verdes no GitHub Actions; Security com gitleaks e dependency review.
 
 ## Validações executadas
 
@@ -46,18 +48,18 @@
 ## Bloqueios
 
 - Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
-- Repositório remoto no GitHub não criado (requer autorização de conta).
 - Projeto Supabase staging não criado (requer conta/credenciais).
 - Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
-- CI não executado em GitHub Actions.
+- CodeQL exige GitHub Advanced Security em repositório privado; job condicionado a `CODESCAN_ENABLED`.
+- Sonar aguarda `SONAR_ENABLED` e token.
 - Sem dados reais; nenhum piloto clínico.
 
 ## Próximo passo
 
-1. Autorizar criação do repositório remoto privado e push inicial.
+1. Confirmar CI verde no GitHub Actions e corrigir eventuais falhas.
 2. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
 3. Criar projeto Supabase staging e configurar Auth/RLS.
-4. Conectar CI e Sonar.
+4. Conectar Sonar e Sentry.
 5. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
 
 ## Decisões recentes
