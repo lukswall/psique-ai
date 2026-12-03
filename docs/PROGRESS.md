@@ -28,7 +28,9 @@
 - Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
 - CI Web, CI API e Security verdes no GitHub Actions; gitleaks ativo e CodeQL/dependency review condicionados ao GHAS.
 - Security corrigido: permissão `pull-requests: read` para o gitleaks e dependency review condicionado ao GHAS.
+- Security em PR validado no PR #12: gitleaks passou; CodeQL e dependency review ignorados por falta de GHAS.
 - Dependabot: PRs #1–#9 revisados e mergeados; lockfile reparado e versões incompatíveis revertidas (TypeScript 5.9, ESLint 9, `@types/node` 24).
+- Vercel: projeto `web` (root `apps/web`) publicou preview com sucesso; projeto `psique-ai` (root nulo) falha e precisa ser removido ou reconfigurado no dashboard.
 
 ## Validações executadas
 
@@ -40,6 +42,7 @@
 | `pnpm --filter web test:coverage` | 5 testes, 100% |
 | `pnpm --filter web lint` | OK |
 | `pnpm audit --audit-level high` | Sem vulnerabilidades conhecidas |
+| PR #12 (Dependabot) | CI Web/API/Security verdes; Vercel `web` OK, `psique-ai` falhou por configuração |
 | `pnpm --filter web build` | OK |
 | `pnpm --filter web build-storybook` | OK |
 | `uv sync --frozen` | OK |
@@ -57,16 +60,18 @@
 - Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
 - CodeQL e dependency review exigem GitHub Advanced Security em repositório privado; jobs condicionados a `CODESCAN_ENABLED`.
 - Sonar aguarda `SONAR_ENABLED` e token.
+- Vercel: projeto duplicado `psique-ai` com root directory nulo falha em PRs; o projeto `web` está correto.
 - PRs #10–#13 do Dependabot (actions) abertos; aguardam revisão e autorização de merge.
 - Sem dados reais; nenhum piloto clínico.
 
 ## Próximo passo
 
-1. Revisar e autorizar (ou recusar) os PRs #10–#13 do Dependabot.
-2. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
-3. Criar projeto Supabase staging e configurar Auth/RLS.
-4. Conectar Sonar e Sentry.
-5. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
+1. Corrigir Vercel: remover o projeto `psique-ai` ou apontar o root directory para `apps/web`.
+2. Revisar e autorizar (ou recusar) os PRs #10–#13 do Dependabot.
+3. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
+4. Criar projeto Supabase staging e configurar Auth/RLS.
+5. Conectar Sonar e Sentry.
+6. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
 
 ## Decisões recentes
 

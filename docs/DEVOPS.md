@@ -27,7 +27,7 @@ CodeQL e dependency review em repositório privado exigem GitHub Advanced Securi
 
 ## 3. Deploy
 
-- Web: integração Git da Vercel; preview por PR; produção em `main`.
+- Web: projeto Vercel com Root Directory `apps/web`; preview por PR; produção em `main`. Não conectar a raiz do monorepo.
 - API: imagem Docker; deploy em Render/Fly/VPS; migrations antes do tráfego.
 - Banco: Supabase com backups e RLS.
 - Storage: buckets privados.
