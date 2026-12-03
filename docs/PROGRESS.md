@@ -31,6 +31,7 @@
 - Security em PR validado no PR #12: gitleaks passou; CodeQL e dependency review ignorados por falta de GHAS.
 - Dependabot: PRs #1–#9 revisados e mergeados; lockfile reparado e versões incompatíveis revertidas (TypeScript 5.9, ESLint 9, `@types/node` 24).
 - Vercel: projeto `web` (root `apps/web`) publicou preview com sucesso; projeto `psique-ai` (root nulo) falha e precisa ser removido ou reconfigurado no dashboard.
+- Corrigido o e-mail de autor dos commits para o endereço noreply do GitHub, permitindo ao Vercel identificar o autor.
 
 ## Validações executadas
 
@@ -81,3 +82,4 @@
 - Vercel Hobby apenas para protótipo; Pro antes de piloto comercial.
 - Dependabot não atualiza majors de TypeScript, ESLint e `@types/node` automaticamente; revisão manual.
 - Cobertura web com gate de 80%; stories e testes excluídos do cálculo.
+- Commits usam o e-mail noreply do GitHub (`72487168+lukswall@users.noreply.github.com`) para o Vercel associar o autor.
