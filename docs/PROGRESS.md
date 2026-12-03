@@ -25,6 +25,7 @@
 - Storybook 11 com addon de acessibilidade e stories de Button, Badge e Card.
 - Agentes OpenCode configurados.
 - Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
+- CI Web e CI API verdes no GitHub Actions; Security com gitleaks e dependency review.
 
 ## Validações executadas
 
@@ -49,7 +50,8 @@
 - Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
 - Projeto Supabase staging não criado (requer conta/credenciais).
 - Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
-- CI conectado ao GitHub Actions; primeira execução em validação.
+- CodeQL exige GitHub Advanced Security em repositório privado; job condicionado a `CODESCAN_ENABLED`.
+- Sonar aguarda `SONAR_ENABLED` e token.
 - Sem dados reais; nenhum piloto clínico.
 
 ## Próximo passo
