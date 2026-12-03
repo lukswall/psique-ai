@@ -29,6 +29,6 @@ jobs:
         working-directory: apps/api
       - run: uv run pytest --cov=app --cov-report=xml
         working-directory: apps/api
-      - uses: SonarSource/sonarcloud-github-action@v3
+      - uses: SonarSource/sonarcloud-github-action@v5
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}

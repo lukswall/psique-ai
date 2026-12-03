@@ -17,11 +17,13 @@ Projetos Supabase separados para staging e produção. Preview nunca acessa prod
 |---|---|---|
 | `ci-web` | PR/main | lint, typecheck, testes, build, cobertura |
 | `ci-api` | PR/main | Ruff, Mypy, Pytest, cobertura |
-| `security` | PR/agendado | CodeQL, gitleaks, auditoria, Trivy |
+| `security` | PR/agendado | CodeQL (quando habilitado), gitleaks, auditoria, Trivy |
 | `sonar` | após testes | scan e quality gate |
 | `e2e` | main/label | Playwright com dados sintéticos |
 | `deploy-api` | main/tag | Docker, GHCR, deploy, migrations |
 | `release` | tag | changelog e release |
+
+CodeQL em repositório privado exige GitHub Advanced Security. O job fica condicionado à variável `CODESCAN_ENABLED=true`; gitleaks e dependency review permanecem ativos sem custo adicional.
 
 ## 3. Deploy
 

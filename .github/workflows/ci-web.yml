@@ -16,6 +16,7 @@ on:
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
       - ".github/workflows/ci-web.yml"
+  workflow_dispatch:
 
 concurrency:
   group: ci-web-${{ github.ref }}
