@@ -9,9 +9,9 @@
 - Decisão D1 executada: novo repositório local `psique-ai`, sem alterar o projeto antigo.
 - Toolchain: pnpm 12.26.0, uv 0.13.12, Python 3.12.16, Node 24.
 - Monorepo com `apps/web`, `apps/api`, `docs`, `.github`, `.opencode`.
-- Next.js 16.4.6, React 19.3.0, Tailwind 4.3.3, shadcn/ui com Radix.
+- Next.js 16.4.6, React 19.3.1, Tailwind 4.3.5, shadcn/ui com Radix.
 - Página inicial em português, acessível, com identidade do produto.
-- Vitest + RTL + vitest-axe: 2 testes passando.
+- Vitest + RTL + vitest-axe: 5 testes passando, 100% de cobertura (gate mínimo de 80%).
 - FastAPI 0.165.1, Pydantic 2.14.4, SQLAlchemy 2.1.9, Alembic.
 - Healthcheck, request ID, CORS, logging e tratamento básico.
 - Headers de segurança no Next.js (CSP, HSTS em produção, frame deny) e na API.
@@ -27,15 +27,18 @@
 - Agentes OpenCode configurados.
 - Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
 - CI Web e CI API verdes no GitHub Actions; Security com gitleaks e dependency review.
+- Dependabot: PRs #1–#9 revisados e mergeados; lockfile reparado e versões incompatíveis revertidas (TypeScript 5.9, ESLint 9, `@types/node` 24).
 
 ## Validações executadas
 
 | Comando | Resultado |
 |---|---|
 | `pnpm install --frozen-lockfile` | OK |
+| `pnpm peers check` | Sem conflitos |
 | `pnpm --filter web typecheck` | OK |
-| `pnpm --filter web test` | 2 testes OK |
+| `pnpm --filter web test:coverage` | 5 testes, 100% |
 | `pnpm --filter web lint` | OK |
+| `pnpm audit --audit-level high` | Sem vulnerabilidades conhecidas |
 | `pnpm --filter web build` | OK |
 | `pnpm --filter web build-storybook` | OK |
 | `uv sync --frozen` | OK |
@@ -69,3 +72,5 @@
 - shadcn/ui ajustado para Radix (o CLI atual gerou Base UI por padrão).
 - Python 3.12 fixado via uv; venv 3.14 do projeto antigo não reutilizado.
 - Vercel Hobby apenas para protótipo; Pro antes de piloto comercial.
+- Dependabot não atualiza majors de TypeScript, ESLint e `@types/node` automaticamente; revisão manual.
+- Cobertura web com gate de 80%; stories e testes excluídos do cálculo.
