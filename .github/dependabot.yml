@@ -9,6 +9,16 @@ updates:
       minor-and-patch:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # typescript-eslint ainda não suporta TypeScript 7.
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
+      # Manter os tipos alinhados ao Node 24 do runtime.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+      # Plugins do eslint-config-next ainda não suportam ESLint 10.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "pip"
     directory: "/apps/api"
