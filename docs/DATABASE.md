@@ -62,6 +62,8 @@ erDiagram
 
 ## 5. RLS
 
+Baseline atual: `0002_enable_rls` habilita RLS em `organizations`, `users`, `memberships` e `audit_events` sem policies. Isso nega todo acesso de `anon` e `authenticated` via PostgREST. O backend usa a role proprietária e não é afetado. As policies por tenant entram no Sprint 1.
+
 Política base:
 
 ```sql

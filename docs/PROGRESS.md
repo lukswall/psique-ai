@@ -17,6 +17,7 @@
 - Headers de segurança no Next.js (CSP, HSTS em produção, frame deny) e na API.
 - Modelos iniciais: organizations, users, memberships, audit_events.
 - Migration inicial `0001_initial`.
+- Baseline de RLS deny-all em `0002_enable_rls` para as tabelas iniciais.
 - Pytest: 9 testes passando, 97% de cobertura.
 - Ruff e Mypy strict passando.
 - Documentação inicial e ADRs.
@@ -42,7 +43,7 @@
 | `uv run ruff format --check .` | OK |
 | `uv run mypy app` | OK |
 | `uv run pytest --cov=app` | 9 testes, 97% |
-| `uv run alembic history` | Cadeia `0001_initial` válida |
+| `uv run alembic history` | Cadeia `0001_initial` → `0002_enable_rls` válida |
 | YAML dos workflows | OK |
 
 ## Bloqueios
