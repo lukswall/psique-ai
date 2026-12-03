@@ -1,0 +1,8 @@
+* @lukswall
+
+/apps/api/app/core/ @lukswall
+/apps/api/app/modules/audit/ @lukswall
+/apps/web/src/components/ui/ @lukswall
+/.github/workflows/ @lukswall
+/docs/SECURITY.md @lukswall
+/docs/THREAT_MODEL.md @lukswall

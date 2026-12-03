@@ -1,0 +1,32 @@
+name: Bug
+description: Reportar um problema reproduzível
+title: "[bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição
+      description: O que aconteceu e o que era esperado.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Ambiente
+      placeholder: "local / preview / staging / produção"
+    validations:
+      required: true
+  - type: checkboxes
+    id: data
+    attributes:
+      label: Dados
+      options:
+        - label: Não incluí dados reais de pacientes neste relato.
+          required: true

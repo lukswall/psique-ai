@@ -1,0 +1,74 @@
+# DevOps
+
+## 1. Ambientes
+
+| Ambiente | Uso | Dados |
+|---|---|---|
+| Local | Desenvolvimento | Sintéticos |
+| Preview | PR | Sintéticos |
+| Staging | Validação | Sintéticos |
+| Produção | Clientes | Reais, com controles |
+
+Projetos Supabase separados para staging e produção. Preview nunca acessa produção.
+
+## 2. CI
+
+| Workflow | Gatilho | Conteúdo |
+|---|---|---|
+| `ci-web` | PR/main | lint, typecheck, testes, build, cobertura |
+| `ci-api` | PR/main | Ruff, Mypy, Pytest, cobertura |
+| `security` | PR/agendado | CodeQL, gitleaks, auditoria, Trivy |
+| `sonar` | após testes | scan e quality gate |
+| `e2e` | main/label | Playwright com dados sintéticos |
+| `deploy-api` | main/tag | Docker, GHCR, deploy, migrations |
+| `release` | tag | changelog e release |
+
+## 3. Deploy
+
+- Web: integração Git da Vercel; preview por PR; produção em `main`.
+- API: imagem Docker; deploy em Render/Fly/VPS; migrations antes do tráfego.
+- Banco: Supabase com backups e RLS.
+- Storage: buckets privados.
+
+## 4. Migrations
+
+- Alembic expand/contract.
+- Backup antes de migration destrutiva.
+- Teste de upgrade/downgrade em banco isolado.
+- Rollback por imagem anterior ou PITR quando necessário.
+
+## 5. Observabilidade
+
+- Logs estruturados com request ID.
+- Sentry para erros web/API.
+- Métricas de latência, erro, tokens e custo.
+- Alertas para falha de login, erro 5xx, custo de IA e entrega.
+- Sem PHI em logs ou traces.
+
+## 6. Segredos
+
+- GitHub Environments com revisores em produção.
+- OIDC quando possível.
+- Nenhum segredo em `NEXT_PUBLIC_*`.
+- Rotação documentada.
+
+## 7. Custos iniciais
+
+| Serviço | Plano | Custo |
+|---|---|---|
+| GitHub | Free | 0 |
+| Vercel | Hobby (protótipo) | 0 |
+| Supabase | Free (protótipo) | 0 |
+| Sonar | Free ≤50k LOC | 0 |
+| Sentry | Free | 0 |
+| Backend | Render/Fly pequeno | ~US$ 7–25/mês |
+| IA | Sandbox | variável |
+
+Produção exige Vercel Pro e Supabase Pro antes de dados reais.
+
+## 8. Estado atual
+
+- Repositório local criado; remoto ainda não configurado.
+- CI ainda não conectado ao GitHub.
+- Nenhum serviço externo contratado.
+- Build e testes locais funcionando.

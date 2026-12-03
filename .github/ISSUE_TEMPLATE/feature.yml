@@ -1,0 +1,31 @@
+name: Feature
+description: Propor uma funcionalidade ou melhoria
+title: "[feat] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Qual dor do usuário esta mudança resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Descreva a solução e o escopo.
+    validations:
+      required: true
+  - type: textarea
+    id: risks
+    attributes:
+      label: Riscos
+      description: Impactos clínicos, LGPD, segurança ou custo.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Escopo
+      options:
+        - label: A mudança está dentro do MVP aprovado.
+        - label: A mudança exige decisão de arquitetura (ADR).
