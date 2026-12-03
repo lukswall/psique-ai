@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Sprint 0 em andamento.** Fundação local criada e validada. Serviços externos ainda não conectados.
+**Sprint 0 concluído no escopo local.** Fundação criada e validada. Supabase, Sonar e Sentry ainda não conectados; Vercel conectado com um projeto válido (`web`) e um projeto duplicado a remover.
 
 ## Concluído
 
