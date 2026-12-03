@@ -36,7 +36,7 @@ flowchart LR
 | Acesso interno indevido | Elevation | Alto | Menor privilégio, break-glass auditado |
 | Vazamento de backup | Information disclosure | Alto | Criptografia, acesso restrito |
 | Segredo commitado | Information disclosure | Alto | Gitleaks, secret scanning |
-| Cadeia de suprimentos | Tampering | Médio | Lockfile, Dependabot, dependency review, CodeQL (quando habilitado) |
+| Cadeia de suprimentos | Tampering | Médio | Lockfile, Dependabot, dependency review e CodeQL (quando habilitados) |
 | Negação de serviço | DoS | Médio | Rate limit, quotas, timeout |
 | Assinatura inválida | Repudiation | Alto | Hash, timestamp, auditoria, provider |
 | Entrega indevida | Information disclosure | Crítico | Aprovação + assinatura + autorização |

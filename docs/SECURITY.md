@@ -48,7 +48,7 @@
 - Segredos em cofre/variáveis protegidas.
 - Imagens fixadas por digest; dependências com lockfile.
 - Menor privilégio para tokens e contas.
-- Gitleaks, CodeQL (quando habilitado), Dependabot e dependency review.
+- Gitleaks, CodeQL e dependency review (quando habilitados) e Dependabot.
 
 ## 7. IA
 

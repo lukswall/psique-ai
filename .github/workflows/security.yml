@@ -6,9 +6,11 @@ on:
   pull_request:
   schedule:
     - cron: "0 6 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pull-requests: read
   security-events: write
   actions: read
 
@@ -38,7 +40,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   dependency-review:
-    if: github.event_name == 'pull_request'
+    # Dependency review em repositório privado exige GitHub Advanced Security.
+    if: github.event_name == 'pull_request' && vars.CODESCAN_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

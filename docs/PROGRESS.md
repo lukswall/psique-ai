@@ -26,7 +26,8 @@
 - Storybook 11 com addon de acessibilidade e stories de Button, Badge e Card.
 - Agentes OpenCode configurados.
 - Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
-- CI Web e CI API verdes no GitHub Actions; Security com gitleaks e dependency review.
+- CI Web, CI API e Security verdes no GitHub Actions; gitleaks ativo e CodeQL/dependency review condicionados ao GHAS.
+- Security corrigido: permissão `pull-requests: read` para o gitleaks e dependency review condicionado ao GHAS.
 - Dependabot: PRs #1–#9 revisados e mergeados; lockfile reparado e versões incompatíveis revertidas (TypeScript 5.9, ESLint 9, `@types/node` 24).
 
 ## Validações executadas
@@ -54,13 +55,14 @@
 - Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
 - Projeto Supabase staging não criado (requer conta/credenciais).
 - Vercel, Sonar, Sentry, IA, assinatura e pagamento não configurados.
-- CodeQL exige GitHub Advanced Security em repositório privado; job condicionado a `CODESCAN_ENABLED`.
+- CodeQL e dependency review exigem GitHub Advanced Security em repositório privado; jobs condicionados a `CODESCAN_ENABLED`.
 - Sonar aguarda `SONAR_ENABLED` e token.
+- PRs #10–#13 do Dependabot (actions) abertos; aguardam revisão e autorização de merge.
 - Sem dados reais; nenhum piloto clínico.
 
 ## Próximo passo
 
-1. Confirmar CI verde no GitHub Actions e corrigir eventuais falhas.
+1. Revisar e autorizar (ou recusar) os PRs #10–#13 do Dependabot.
 2. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
 3. Criar projeto Supabase staging e configurar Auth/RLS.
 4. Conectar Sonar e Sentry.

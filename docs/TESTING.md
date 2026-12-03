@@ -12,7 +12,7 @@
 | E2E | Playwright | Jornadas críticas |
 | Acessibilidade | axe-core | Páginas e componentes |
 | IA | Pytest + mocks | Schema, injeção, evidências, regressão |
-| Segurança | CodeQL (quando habilitado), gitleaks, dependency review | Dependências e segredos |
+| Segurança | CodeQL e dependency review (quando habilitados), gitleaks | Dependências e segredos |
 | Performance | Lighthouse/k6 | Web vitals e endpoints |
 
 ## 2. Cobertura
@@ -59,7 +59,7 @@
 - Lint, typecheck, testes e build.
 - Cobertura mínima.
 - Sonar quality gate.
-- CodeQL (quando habilitado), gitleaks e dependency review.
+- CodeQL e dependency review (quando habilitados) e gitleaks.
 - E2E smoke em `main`.
 
 ## 8. Definition of Done
