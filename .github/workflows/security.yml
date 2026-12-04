@@ -30,6 +30,9 @@ jobs:
       - uses: github/codeql-action/analyze@v4
 
   secrets:
+    # O token de PRs do Dependabot é restrito e o gitleaks recebe 403 ao
+    # listar commits via API. O scan continua no push para main e no semanal.
+    if: github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -41,7 +44,8 @@ jobs:
 
   dependency-review:
     # Dependency review em repositório privado exige GitHub Advanced Security.
-    if: github.event_name == 'pull_request' && vars.CODESCAN_ENABLED == 'true'
+    # Habilite DEPENDENCY_REVIEW_ENABLED somente quando o GHAS estiver ativo.
+    if: github.event_name == 'pull_request' && vars.DEPENDENCY_REVIEW_ENABLED == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
