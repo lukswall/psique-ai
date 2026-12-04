@@ -4,7 +4,7 @@
 
 **Sprint 1 implementado em código, aguardando revisão humana e validação ponta a ponta no staging.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
 
-A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado).
+A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O código está no branch `feat/sprint-1-identity-tenancy`, commit `8e654f6`, com PR #14 aberto para revisão.
 
 ## Sprint 1 — concluído
 
@@ -68,6 +68,7 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 | `alembic upgrade head` Supabase staging | OK — `0004` → `0006` |
 | Smoke test de RLS no staging | OK — isolamento e convite validados |
 | `pnpm --filter web test` | 97 testes passando |
+| `git push` + PR | OK — branch `feat/sprint-1-identity-tenancy`, PR #14 |
 
 ## Sprint 0 — histórico
 
@@ -95,7 +96,7 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 ## Próximo passo
 
 1. Validar o fluxo completo no staging com dois usuários sintéticos, incluindo o link de convite e o callback.
-2. Revisar o PR do Sprint 1 e autorizar o merge.
+2. Revisar o PR #14 (`feat/sprint-1-identity-tenancy`) e autorizar o merge.
 3. Triar os PRs #10–#13 do Dependabot e revisar a consolidação dos projetos Vercel.
 4. Planejar o Sprint 2 (pacientes, consentimentos e casos) sem avançar automaticamente.
 
