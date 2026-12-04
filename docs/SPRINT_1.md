@@ -1,6 +1,6 @@
 # Sprint 1 — Identidade e Tenancy
 
-Status: **implementado, aguardando revisão humana e validação ponta a ponta no staging** (aprovado pelo humano em 03/12/2026).
+Status: **concluído e mergeado no `main` (PR #14); validação ponta a ponta no staging pendente** (aprovado pelo humano em 03/12/2026).
 
 ## 1. Objetivo
 

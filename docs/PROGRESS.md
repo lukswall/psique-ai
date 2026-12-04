@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Sprint 1 implementado em código, aguardando revisão humana e validação ponta a ponta no staging.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
+**Sprint 1 concluído e mergeado no `main`; validação ponta a ponta no staging pendente.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
 
 A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14) e o PR #12 do Dependabot também foi mergeado. O hardening do CI está no PR #15.
 

@@ -4,7 +4,7 @@ Plataforma de documentação psicológica assistida por IA para profissionais e 
 
 O produto organiza casos, instrumentos, resultados corrigidos e interpretações clínicas para produzir documentos como laudos, relatórios, pareceres, atestados e declarações. A IA atua como copiloto de escrita e organização; o profissional continua sendo o autor, revisor, assinador e responsável pelo documento.
 
-> **Status:** Sprint 1 (identidade e tenancy) implementado e em revisão. Não usar com dados reais de pacientes.
+> **Status:** Sprint 1 (identidade e tenancy) concluído e mergeado. Não usar com dados reais de pacientes.
 
 ## Princípios
 
