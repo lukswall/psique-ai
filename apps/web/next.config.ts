@@ -2,9 +2,15 @@ import type { NextConfig } from "next";
 
 const isProduction = process.env.NODE_ENV === "production";
 const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const scriptSrc = ["'self'", "'unsafe-inline'", ...(isProduction ? [] : ["'unsafe-eval'"])];
-const connectSrc = ["'self'", apiUrl, ...(isProduction ? [] : ["ws:", "wss:"])];
+const connectSrc = [
+  "'self'",
+  apiUrl,
+  ...(supabaseUrl ? [supabaseUrl] : []),
+  ...(isProduction ? [] : ["ws:", "wss:"]),
+];
 
 const contentSecurityPolicy = [
   "default-src 'self'",

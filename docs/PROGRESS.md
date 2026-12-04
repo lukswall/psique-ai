@@ -2,86 +2,110 @@
 
 ## Estado atual
 
-**Sprint 0 concluído no escopo local.** Fundação criada e validada. Supabase, Sonar e Sentry ainda não conectados; Vercel conectado com deploy verde em `psique-ai`, `web` e `api` (revisar se os três projetos são necessários).
+**Sprint 1 implementado em código, aguardando revisão humana e validação ponta a ponta no staging.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
 
-## Concluído
+A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O código está no branch `feat/sprint-1-identity-tenancy`, commit `8e654f6`, com PR #14 aberto para revisão.
 
-- Decisão D1 executada: novo repositório local `psique-ai`, sem alterar o projeto antigo.
-- Toolchain: pnpm 12.26.0, uv 0.13.12, Python 3.12.16, Node 24.
-- Monorepo com `apps/web`, `apps/api`, `docs`, `.github`, `.opencode`.
-- Next.js 16.4.6, React 19.3.1, Tailwind 4.3.5, shadcn/ui com Radix.
-- Página inicial em português, acessível, com identidade do produto.
-- Vitest + RTL + vitest-axe: 5 testes passando, 100% de cobertura (gate mínimo de 80%).
-- FastAPI 0.165.1, Pydantic 2.14.4, SQLAlchemy 2.1.9, Alembic.
-- Healthcheck, request ID, CORS, logging e tratamento básico.
-- Headers de segurança no Next.js (CSP, HSTS em produção, frame deny) e na API.
-- Modelos iniciais: organizations, users, memberships, audit_events.
-- Migration inicial `0001_initial`.
-- Baseline de RLS deny-all em `0002_enable_rls` para as tabelas iniciais.
-- Pytest: 9 testes passando, 97% de cobertura.
-- Ruff e Mypy strict passando.
-- Documentação inicial e ADRs.
-- Workflows de CI, segurança, Sonar e Dependabot.
-- Templates de PR e issues.
-- Storybook 11 com addon de acessibilidade e stories de Button, Badge e Card.
-- Agentes OpenCode configurados.
-- Repositório privado criado e `main` publicado em `https://github.com/lukswall/psique-ai`.
-- CI Web, CI API e Security verdes no GitHub Actions; gitleaks ativo e CodeQL/dependency review condicionados ao GHAS.
-- Security corrigido: permissão `pull-requests: read` para o gitleaks e dependency review condicionado ao GHAS.
-- Security em PR validado no PR #12: gitleaks passou; CodeQL e dependency review ignorados por falta de GHAS.
-- Dependabot: PRs #1–#9 revisados e mergeados; lockfile reparado e versões incompatíveis revertidas (TypeScript 5.9, ESLint 9, `@types/node` 24).
-- Vercel: projetos `psique-ai`, `web` e `api` concluíram deploy no commit `c03af21`; Node.js fixado em `24.x` via `engines.node`.
-- Corrigido o e-mail de autor dos commits para o endereço noreply do GitHub, permitindo ao Vercel identificar o autor.
+## Sprint 1 — concluído
+
+### Backend
+
+- Configuração `SUPABASE_URL`, `SUPABASE_JWT_AUD`, `SUPABASE_SERVICE_ROLE_KEY` e `FRONTEND_URL`.
+- Validação de JWT via JWKS (`ES256`/`RS256`), issuer e audience, sem JWT secret.
+- Sessão autenticada por transação com `SET LOCAL ROLE authenticated` e `request.jwt.claims`.
+- Envelope padronizado de erros e `request_id`.
+- Endpoints `/me`, organizações, membros e convites.
+- Serviço de auditoria para criação de organização, convites, papéis e remoções.
+- Cliente da Admin API do Supabase para `generateLink` com `service_role` apenas no backend.
+- CRP em `users.crp_number` + `users.crp_uf`, obrigatório na criação da organização.
+- Convites com expiração de 7 dias, revogação, aceite único e validação de e-mail.
+- Proteção do `owner` contra remoção e rebaixamento.
+
+### Banco e RLS
+
+- `0003_identity_tenancy`: CRP, invites, constraints e índices.
+- `0004_rls_policies`: funções `security definer`, policies, grants e trigger de proteção do owner.
+- `0005_enable_rls_invites`: habilita RLS em `invites`.
+- `0006_invite_discovery`: convidado enxerga a organização do convite; ator enxerga o próprio evento de auditoria.
+- Migrations `0001` → `0006` aplicadas no PostgreSQL local e no Supabase staging.
+- RLS validada no staging com dois usuários sintéticos:
+  - membro enxerga a própria organização e o próprio evento de auditoria;
+  - psicólogo não consegue criar convite;
+  - usuário de outra organização não enxerga dados;
+  - convite pendente aparece para o convidado antes do aceite.
+
+### Frontend
+
+- `@supabase/supabase-js` e `@supabase/ssr` adicionados.
+- Clientes Supabase para navegador e servidor com cookies.
+- `proxy.ts` renova a sessão e protege `/app` e `/onboarding`.
+- Páginas `/login`, `/signup`, `/forgot-password`, `/reset-password` e `/auth/callback`.
+- Callback trata `code`, `token_hash` e tokens no hash (convite/recuperação).
+- Callback limpa tokens e código da URL/histórico antes de redirecionar.
+- Onboarding com nome, organização, CRP e UF; validação no cliente e no servidor.
+- Shell autenticado com navegação, seletor de organização, papel, avatar e logout.
+- Visão geral com convites pendentes e aceite no app.
+- `/app/invites`: criação, link copiável, estado de usuário existente e revogação.
+- `/app/settings/organization`: edição do nome, lista de membros, troca de papel e remoção.
+- Estados de carregamento, erro, vazio e sucesso em português.
+- CSP atualizada para permitir a API e o projeto Supabase configurados.
+- Página inicial atualizada para o Sprint 1 e com CTAs de entrar/criar conta.
+- Acessibilidade: labels, `aria-invalid`, `aria-describedby`, `aria-live`, foco visível e axe nos testes.
 
 ## Validações executadas
 
 | Comando | Resultado |
 |---|---|
-| `pnpm install --frozen-lockfile` | OK |
-| `pnpm peers check` | Sem conflitos |
-| `pnpm --filter web typecheck` | OK |
-| `pnpm --filter web test:coverage` | 5 testes, 100% |
 | `pnpm --filter web lint` | OK |
-| `pnpm audit --audit-level high` | Sem vulnerabilidades conhecidas |
-| PR #12 (Dependabot) | CI Web/API/Security verdes |
-| Vercel (commit `c03af21`) | `psique-ai`, `web` e `api` com deploy concluído |
-| `pnpm --filter web build` | OK |
-| `pnpm --filter web build-storybook` | OK |
-| `uv sync --frozen` | OK |
-| `uv run ruff check .` | OK |
-| `uv run ruff format --check .` | OK |
-| `uv run mypy app` | OK |
-| `uv run pytest --cov=app` | 9 testes, 97% |
-| `uv run alembic history` | Cadeia `0001_initial` → `0002_enable_rls` válida |
-| YAML dos workflows | OK |
+| `pnpm --filter web typecheck` | OK |
+| `pnpm --filter web test:coverage` | 97 testes, 98,66% statements/lines, 95,26% branches |
+| `pnpm --filter web build` | OK — 13 rotas; `proxy.ts` reconhecido como Proxy |
+| `uv run ruff check .` | OK (última execução) |
+| `uv run ruff format --check .` | OK (última execução) |
+| `uv run mypy app` | OK (última execução) |
+| `uv run pytest --cov=app --cov-fail-under=80` | 102 testes, 97,41% de cobertura |
+| `alembic upgrade head` local | OK — `0001` → `0006` |
+| `alembic upgrade head` Supabase staging | OK — `0004` → `0006` |
+| Smoke test de RLS no staging | OK — isolamento e convite validados |
+| `pnpm --filter web test` | 97 testes passando |
+| `git push` + PR | OK — branch `feat/sprint-1-identity-tenancy`, PR #14 |
+
+## Sprint 0 — histórico
+
+- Repositório privado `https://github.com/lukswall/psique-ai`, `main` em `ac1f0c3`.
+- Toolchain: pnpm 12.26.0, uv 0.13.12, Python 3.12.16, Node 24.
+- Next.js 16.4.6, React 19.3.1, Tailwind 4.3.5, shadcn/ui com Radix.
+- FastAPI, Pydantic, SQLAlchemy e Alembic.
+- Healthcheck, request ID, CORS, logging, headers de segurança e tratamento de erros.
+- Modelos iniciais e migrations `0001`/`0002`.
+- CI Web, CI API e Security verdes; gitleaks ativo.
+- Storybook 11 com addon de acessibilidade.
+- Supabase staging conectado por conexão direta (porta 5432).
+- Vercel com projetos `psique-ai`, `web` e `api`; consolidação pendente.
 
 ## Bloqueios
 
-- Docker Desktop não estava em execução; migration não aplicada em PostgreSQL real.
-- Projeto Supabase staging não criado (requer conta/credenciais).
+- Validação ponta a ponta no staging ainda não foi feita pelo navegador (cadastro → onboarding → convite → aceite).
+- Formato oficial do CRP e matriz final de acesso a dados clínicos aguardam revisão humana/jurídica.
+- Envio de e-mail transacional próprio não configurado; em staging o link do convite é exibido ao admin.
 - Sonar, Sentry, IA, assinatura e pagamento não configurados.
-- CodeQL e dependency review exigem GitHub Advanced Security em repositório privado; jobs condicionados a `CODESCAN_ENABLED`.
-- Sonar aguarda `SONAR_ENABLED` e token.
-- Vercel: três projetos conectados (`psique-ai`, `web`, `api`); revisar se todos são necessários.
-- PRs #10–#13 do Dependabot (actions) abertos; aguardam revisão e autorização de merge.
-- Sem dados reais; nenhum piloto clínico.
+- PRs #10–#13 do Dependabot (actions) abertos; aguardam revisão e autorização.
+- Vercel mantém três projetos (`psique-ai`, `web`, `api`); revisar consolidação.
+- Deploy do Sprint 1 ainda não foi executado; o merge depende de revisão humana.
 
 ## Próximo passo
 
-1. Revisar se os três projetos Vercel são necessários; manter apenas os que têm função definida.
-2. Revisar e autorizar (ou recusar) os PRs #10–#13 do Dependabot.
-3. Subir PostgreSQL local (Docker) ou criar Supabase staging e rodar `alembic upgrade head`.
-4. Criar projeto Supabase staging e configurar Auth/RLS.
-5. Conectar Sonar e Sentry.
-6. Implementar identidade/tenancy de ponta a ponta (Sprint 1).
+1. Validar o fluxo completo no staging com dois usuários sintéticos, incluindo o link de convite e o callback.
+2. Revisar o PR #14 (`feat/sprint-1-identity-tenancy`) e autorizar o merge.
+3. Triar os PRs #10–#13 do Dependabot e revisar a consolidação dos projetos Vercel.
+4. Planejar o Sprint 2 (pacientes, consentimentos e casos) sem avançar automaticamente.
 
 ## Decisões recentes
 
-- D1: novo repositório local, projeto antigo preservado.
-- shadcn/ui ajustado para Radix (o CLI atual gerou Base UI por padrão).
-- Python 3.12 fixado via uv; venv 3.14 do projeto antigo não reutilizado.
-- Vercel Hobby apenas para protótipo; Pro antes de piloto comercial.
-- Dependabot não atualiza majors de TypeScript, ESLint e `@types/node` automaticamente; revisão manual.
-- Cobertura web com gate de 80%; stories e testes excluídos do cálculo.
-- Commits usam o e-mail noreply do GitHub (`72487168+lukswall@users.noreply.github.com`) para o Vercel associar o autor.
-- Vercel usa Node.js `24.x` via `engines.node`, alinhado ao CI.
+- RLS aplicada com `SET LOCAL ROLE authenticated` + claims por transação, validada no staging.
+- Convites usam `generateLink` no backend; `service_role` nunca vai ao navegador.
+- `owner` único por organização, protegido por trigger; transferência de propriedade fora do Sprint 1.
+- CRP provisoriamente validado como 4–6 dígitos + UF; confirmar formato oficial antes de bloquear emissão.
+- Frontend usa a primeira membership ativa e permite troca por cookie quando há mais de uma.
+- Cobertura web exclui composição server-side e glue de framework; fluxos de cliente, regras e componentes são testados.
+- `proxy.ts` substitui `middleware.ts` no Next.js 16.

@@ -27,10 +27,12 @@ const pillars = [
 ];
 
 const sprintItems = [
-  "Repositório e toolchain definidos",
-  "Next.js e FastAPI com healthcheck",
-  "Documentação e ADRs iniciais",
-  "CI, segurança e testes em preparação",
+  "Cadastro, login e recuperação de senha",
+  "Organização criada no primeiro acesso",
+  "Convites com papéis e aceite no app",
+  "CRP obrigatório para criar a organização",
+  "Isolamento por organização com RLS testada",
+  "Auditoria das ações de identidade e tenancy",
 ];
 
 export default function Home() {
@@ -43,17 +45,23 @@ export default function Home() {
           </Link>
           <nav
             aria-label="Navegação principal"
-            className="hidden items-center gap-6 text-sm text-muted-foreground md:flex"
+            className="flex items-center gap-3 text-sm text-muted-foreground md:gap-6"
           >
-            <a className="hover:text-foreground" href="#pilares">
+            <a className="hidden hover:text-foreground md:inline" href="#pilares">
               Pilares
             </a>
-            <a className="hover:text-foreground" href="#seguranca">
+            <a className="hidden hover:text-foreground md:inline" href="#seguranca">
               Segurança
             </a>
-            <a className="hover:text-foreground" href="#status">
+            <a className="hidden hover:text-foreground md:inline" href="#status">
               Status
             </a>
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Entrar</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/signup">Criar conta</Link>
+            </Button>
           </nav>
         </div>
       </header>
@@ -61,7 +69,7 @@ export default function Home() {
       <main className="flex-1">
         <section className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-20">
           <Badge variant="secondary" className="w-fit">
-            Sprint 0 — Fundação
+            Sprint 1 — Identidade e tenancy
           </Badge>
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
             Documentação psicológica com IA, sob controle do profissional.
@@ -73,13 +81,13 @@ export default function Home() {
           </p>
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button asChild size="lg">
-              <a href="#pilares">
-                Conhecer os pilares
+              <Link href="/signup">
+                Criar conta
                 <ArrowRight aria-hidden="true" />
-              </a>
+              </Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <a href="#seguranca">Ver compromissos de segurança</a>
+              <Link href="/login">Entrar</Link>
             </Button>
           </div>
           <p className="text-sm text-muted-foreground">
@@ -142,7 +150,7 @@ export default function Home() {
         <section id="status" aria-labelledby="status-titulo" className="border-t bg-muted/30">
           <div className="mx-auto w-full max-w-6xl px-6 py-16">
             <h2 id="status-titulo" className="text-2xl font-semibold tracking-tight">
-              Status do Sprint 0
+              Status do Sprint 1
             </h2>
             <ul className="mt-6 grid gap-3 sm:grid-cols-2">
               {sprintItems.map((item) => (

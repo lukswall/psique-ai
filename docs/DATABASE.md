@@ -11,14 +11,26 @@
 - Auditoria append-only.
 - Exclusão lógica para conteúdo clínico; física apenas sem obrigação de guarda.
 
-## 2. Modelo inicial (Sprint 0)
+## 2. Modelo atual (Sprint 1)
 
 | Tabela | Campos principais |
 |---|---|
 | `organizations` | `id`, `name`, `slug`, `status`, `created_at` |
-| `users` | `id` (mesmo ID do Supabase Auth), `email`, `full_name`, `status` |
+| `users` | `id` (mesmo ID do Supabase Auth), `email`, `full_name`, `crp_number`, `crp_uf`, `status` |
 | `memberships` | `organization_id`, `user_id`, `role`, `status` |
+| `invites` | `organization_id`, `email`, `role`, `expires_at`, `accepted_at`, `revoked_at`, `created_by` |
 | `audit_events` | `organization_id`, `actor_id`, `action`, `resource_type`, `resource_id`, `metadata`, `ip_address`, `user_agent` |
+
+Regras do Sprint 1:
+
+- `users.crp_number` aceita 4–6 dígitos; `users.crp_uf` aceita apenas UF válida.
+- `users.email` tem índice único em `lower(email)`.
+- `memberships.role` aceita `owner`, `admin` e `psychologist`.
+- `memberships.status` aceita `active`, `suspended` e `removed`.
+- Índice único parcial garante um único `owner` ativo por organização.
+- `invites.role` aceita apenas `admin` e `psychologist`.
+- Um único convite pendente por `(organization_id, lower(email))`.
+- Convites expiram em 7 dias e podem ser revogados antes do aceite.
 
 ## 3. Modelo alvo do MVP
 
@@ -62,21 +74,38 @@ erDiagram
 
 ## 5. RLS
 
-Baseline atual: `0002_enable_rls` habilita RLS em `organizations`, `users`, `memberships` e `audit_events` sem policies. Isso nega todo acesso de `anon` e `authenticated` via PostgREST. O backend usa a role proprietária e não é afetado. As policies por tenant entram no Sprint 1.
+A migration `0004_rls_policies` cria funções `security definer` no schema `app`:
 
-Política base:
+- `app.current_email()`
+- `app.is_org_member(org uuid)`
+- `app.is_org_admin(org uuid)`
+- `app.shares_org_with(user_id uuid)`
+- `app.create_organization(name, slug, crp_number, crp_uf)`
+- `app.accept_invite(invite_id uuid)`
+
+A migration `0006_invite_discovery` adiciona `app.has_pending_invite(org uuid)` e a visibilidade do próprio evento de auditoria.
+
+| Tabela | SELECT | INSERT | UPDATE | DELETE |
+|---|---|---|---|---|
+| `organizations` | membro ou convidado pendente | via `app.create_organization` | admin | — |
+| `users` | próprio + membros de organizações em comum | próprio (`id = auth.uid()`) | próprio (nome/CRP) | — |
+| `memberships` | membro da organização | admin | admin, com owner protegido | admin, com owner protegido |
+| `invites` | admin ou e-mail do convidado | admin | admin | admin |
+| `audit_events` | admin da organização ou próprio ator | ator = `auth.uid()` | — | — |
+
+- `audit_events` é append-only para `authenticated`.
+- Trigger impede remover ou rebaixar o `owner` e promovê-lo por update.
+- `GRANT` explícito de tabelas, sequências e funções para `authenticated`.
+- `anon` não recebe acesso.
+
+O backend mantém a conexão administrativa para migrations, mas cada requisição autenticada executa:
 
 ```sql
-create policy tenant_isolation on <table>
-  using (
-    organization_id in (
-      select organization_id from memberships
-      where user_id = auth.uid() and status = 'active'
-    )
-  );
+set local role authenticated;
+select set_config('request.jwt.claims', :claims, true);
 ```
 
-O backend usa papel autenticado e define claims por transação. `service_role` é reservado a tarefas administrativas explícitas e auditadas.
+Assim, as policies são aplicadas mesmo com a role `postgres` tendo `bypassrls=true`. `service_role` é reservado a tarefas administrativas explícitas e auditadas.
 
 ## 6. Retenção
 
@@ -91,3 +120,16 @@ O backend usa papel autenticado e define claims por transação. `service_role` 
 - Nunca destrutiva sem backup e aprovação.
 - Teste de upgrade e downgrade em banco isolado.
 - Seed apenas com dados sintéticos.
+
+Cadeia atual:
+
+| Revisão | Conteúdo |
+|---|---|
+| `0001_initial` | organizations, users, memberships, audit_events |
+| `0002_enable_rls` | RLS deny-all nas tabelas iniciais |
+| `0003_identity_tenancy` | CRP, invites, constraints e índices |
+| `0004_rls_policies` | funções, policies, grants e proteção do owner |
+| `0005_enable_rls_invites` | habilita RLS em `invites` |
+| `0006_invite_discovery` | descoberta de convite e auditoria do próprio ator |
+
+`alembic upgrade head` foi aplicado no PostgreSQL local de testes e no Supabase staging. A RLS foi validada com usuários sintéticos: membro enxerga a própria organização; usuário de outra organização não enxerga dados; psicólogo não gerencia convites.

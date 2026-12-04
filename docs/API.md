@@ -25,16 +25,64 @@
 | 429 | `rate_limited` | Limite excedido |
 | 500 | `internal_error` | Falha inesperada |
 
-## 3. Endpoints planejados
+## 3. Endpoints
 
-### Identidade e tenant
-- `GET /me`
-- `GET /organizations`
-- `POST /organizations`
-- `POST /organizations/{id}/invites`
-- `GET /organizations/{id}/members`
+### Identidade e tenant (Sprint 1, implementados)
 
-### Clínico
+| Método | Rota | Quem | Descrição |
+|---|---|---|---|
+| GET | `/me` | autenticado | Perfil, memberships, convites pendentes e `needs_onboarding` |
+| PATCH | `/me` | autenticado | Atualiza nome e CRP do próprio usuário |
+| POST | `/organizations` | autenticado sem organização | Cria a organização e torna o usuário `owner` |
+| GET | `/organizations/{id}` | membro | Lê a organização |
+| PATCH | `/organizations/{id}` | admin/owner | Atualiza o nome |
+| GET | `/organizations/{id}/members` | membro | Lista membros ativos/suspensos |
+| PATCH | `/organizations/{id}/members/{user_id}` | admin/owner | Altera papel (`admin`/`psychologist`) |
+| DELETE | `/organizations/{id}/members/{user_id}` | admin/owner | Remove membro (owner protegido) |
+| GET | `/organizations/{id}/invites` | admin/owner | Lista convites pendentes |
+| POST | `/organizations/{id}/invites` | admin/owner | Cria convite e retorna link em ambientes não produtivos |
+| DELETE | `/organizations/{id}/invites/{invite_id}` | admin/owner | Revoga convite pendente |
+| POST | `/invites/{invite_id}/accept` | autenticado com e-mail do convite | Aceita o convite e cria a membership |
+
+#### Criar organização
+
+```json
+{
+  "name": "Clínica Aurora",
+  "crp_number": "12345",
+  "crp_uf": "SP"
+}
+```
+
+O CRP é obrigatório e atualiza o perfil do usuário na mesma transação. A organização recebe um `slug` único.
+
+#### Criar convite
+
+```json
+{
+  "email": "bia@example.com",
+  "role": "psychologist"
+}
+```
+
+Resposta em desenvolvimento/staging:
+
+```json
+{
+  "id": "uuid",
+  "email": "bia@example.com",
+  "role": "psychologist",
+  "expires_at": "2026-12-10T12:00:00Z",
+  "created_at": "2026-12-03T12:00:00Z",
+  "invite_url": "https://...",
+  "email_sent": false,
+  "existing_user": false
+}
+```
+
+Em produção, `invite_url` é `null`. O envio de e-mail próprio ainda não está configurado; o convite também aparece no app do convidado.
+
+### Clínico (planejado)
 - `GET/POST /patients`
 - `GET/PATCH /patients/{id}`
 - `POST /patients/{id}/consents`
@@ -44,7 +92,7 @@
 - `POST /assessments/{id}/results`
 - `POST /assessments/{id}/interpretations`
 
-### Documentos
+### Documentos (planejado)
 - `GET /document-templates`
 - `POST /documents`
 - `GET /documents/{id}`
@@ -55,17 +103,17 @@
 - `POST /documents/{id}/sign`
 - `POST /documents/{id}/deliveries`
 
-### IA
+### IA (planejado)
 - `POST /ai/suggestions`
 - `GET /ai/runs/{id}`
 - `POST /ai/suggestions/{id}/decision`
 
-### Comercial
+### Comercial (planejado)
 - `GET /billing/subscription`
 - `POST /billing/checkout`
 - `POST /billing/webhooks/{provider}`
 
-### Auditoria
+### Auditoria (planejado)
 - `GET /audit-events?resource_type=&resource_id=`
 
 ## 4. Exemplo de erro
@@ -92,4 +140,20 @@
 
 ## 6. Estado atual
 
-Sprint 0 implementa apenas `GET /`, `GET /health` e `GET /api/v1/health`. Os demais endpoints serão adicionados por fatia vertical, com contrato e testes antes da UI.
+Sprint 1 implementa `GET /`, `GET /health`, `GET /api/v1/health` e os endpoints de identidade e tenancy listados acima. Os demais módulos entram nas próximas sprints, por fatia vertical, com contrato e testes antes da UI.
+
+### Autenticação no frontend
+
+- O navegador usa `@supabase/ssr` com a chave publishable.
+- O `proxy.ts` renova a sessão e protege `/app` e `/onboarding`.
+- O access token é enviado como `Authorization: Bearer` para a API.
+- A API valida o JWT via JWKS (`ES256`/`RS256`), issuer e audience.
+- `service_role` nunca é exposta ao navegador.
+
+### Erros de autorização
+
+- Sem token: `401 unauthenticated`.
+- Usuário autenticado sem vínculo com o tenant: `404 not_found` (não revela existência).
+- Papel insuficiente: `403 forbidden`.
+- Convite de outro e-mail: `403 forbidden`.
+- Convite aceito, revogado ou expirado: `409 conflict`.
