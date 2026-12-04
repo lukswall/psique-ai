@@ -4,24 +4,30 @@
 
 | Papel | Escopo |
 |---|---|
-| `owner` | Organização, membros, cobrança |
+| `owner` | Organização, membros, convites e cobrança; único por organização |
+| `admin` | Organização, membros e convites |
 | `psychologist` | Conteúdo clínico, documentos, assinatura e entrega |
-| `assistant` | Apoio administrativo, sem conteúdo clínico por padrão |
-| `platform_admin` | Suporte com break-glass auditado, sem PHI por padrão |
+
+Papéis futuros (`assistant`, `platform_admin`) ainda não existem no banco. O `owner` não pode ser removido nem rebaixado por update; a transferência de propriedade fica para sprint futura.
 
 ## 2. Identidade
 
 - Supabase Auth com verificação de e-mail, reset e MFA TOTP opcional.
 - JWT curto + refresh com rotação e revogação.
+- API valida JWT via JWKS (`ES256`/`RS256`), issuer e audience; nenhum JWT secret é armazenado.
+- Frontend usa `@supabase/ssr` com cookies `HttpOnly`/`Secure` conforme configuração do Supabase.
 - Nenhuma credencial privilegiada no navegador.
-- `service_role` restrito ao backend e a tarefas administrativas.
+- `service_role` restrito ao backend e usado apenas para gerar links de convite.
+- Convites usam a Admin API `generateLink`; em produção o link não é retornado ao cliente.
 
 ## 3. Autorização
 
 - RBAC + verificação objeto a objeto.
 - RLS como defesa em profundidade.
-- Backend usa papel autenticado e claims por transação.
-- Testes de IDOR e troca de tenant em todos os módulos.
+- Backend usa papel autenticado e claims por transação (`SET LOCAL ROLE authenticated` + `request.jwt.claims`).
+- Funções `security definer` limitam o acesso a `is_org_member`, `is_org_admin`, `shares_org_with`, `create_organization`, `accept_invite` e `has_pending_invite`.
+- Convites validam e-mail, expiração, revogação e aceite único.
+- Testes de IDOR e troca de tenant cobrem organizações, membros, convites e auditoria.
 
 ## 4. Dados
 
@@ -35,12 +41,24 @@
 ## 5. Aplicação
 
 - CSP, HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`.
+- CSP do frontend inclui apenas a API e o projeto Supabase configurados.
+- `proxy.ts` renova a sessão e protege `/app` e `/onboarding`; rotas de autenticação redirecionam usuário logado.
 - CORS restrito.
 - CSRF em fluxos com cookie.
 - Rate limit em login, IA, exportação e entrega.
 - Sanitização de HTML no servidor.
 - Validação Zod/Pydantic e queries parametrizadas.
 - Idempotência em operações críticas.
+
+### Sprint 1 — controles implementados
+
+- Cadastro, login, recuperação e redefinição de senha via Supabase Auth.
+- Onboarding exige CRP antes de criar a organização.
+- Convites com papéis `admin` e `psychologist`, expiração de 7 dias e revogação.
+- Convite pendente visível no app do convidado.
+- Auditoria de criação de organização, convite criado/revogado/aceito, mudança de papel, remoção de membro e atualização de organização.
+- Testes de RLS com dois usuários sintéticos e acesso cruzado.
+- Nenhum dado clínico é coletado no Sprint 1.
 
 ## 6. Infraestrutura
 

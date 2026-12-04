@@ -13,7 +13,7 @@ describe("Home", () => {
         name: /documentação psicológica com ia/i,
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText(/sprint 0 — fundação/i)).toBeInTheDocument();
+    expect(screen.getByText(/sprint 1 — identidade e tenancy/i)).toBeInTheDocument();
   });
 
   it("não apresenta violações críticas de acessibilidade", async () => {
