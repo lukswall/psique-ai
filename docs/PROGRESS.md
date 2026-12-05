@@ -82,7 +82,7 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 - CI Web, CI API e Security verdes; gitleaks ativo.
 - Storybook 11 com addon de acessibilidade.
 - Supabase staging conectado por conexão direta (porta 5432).
-- Vercel com projetos `psique-ai`, `web` e `api`; consolidação pendente.
+- Vercel com projetos `psique-ai`, `web` e `api`; consolidação concluída em 05/12/2026 (web renomeado para `psique-ai`, projeto da raiz removido).
 
 ## Bloqueios
 
@@ -91,14 +91,14 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 - Envio de e-mail transacional próprio não configurado; em staging o link do convite é exibido ao admin.
 - Sonar, Sentry, IA, assinatura e pagamento não configurados.
 - PRs #10, #11 e #13 do Dependabot aguardam o merge do PR #15 (correção do CI); #12 já foi mergeado.
-- Vercel mantém três projetos (`psique-ai`, `web`, `api`); revisar consolidação.
+- Vercel consolidada em 05/12/2026: `psique-ai` (root `apps/web`) e `api`; projeto legado da raiz removido.
 - Deploy de produção do Sprint 1 ainda não foi executado; previews da Vercel estão verdes.
 
 ## Próximo passo
 
 1. Validar o fluxo completo no staging com dois usuários sintéticos, incluindo o link de convite e o callback.
 2. Revisar e mergear o PR #15; em seguida, os PRs #10, #11 e #13 do Dependabot.
-3. Revisar a consolidação dos projetos Vercel.
+3. Confirmar os checks da Vercel após a consolidação (projeto `psique-ai`, root `apps/web`).
 4. Planejar o Sprint 2 (pacientes, consentimentos e casos) sem avançar automaticamente.
 
 ## Decisões recentes
