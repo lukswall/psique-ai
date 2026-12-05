@@ -29,7 +29,11 @@ def auth_user(user: SyntheticUser) -> AuthUser:
         id=user.id,
         email=user.email,
         full_name=user.full_name,
-        claims={"sub": str(user.id), "email": user.email},
+        claims={
+            "sub": str(user.id),
+            "email": user.email,
+            "user_metadata": {"full_name": user.full_name},
+        },
     )
 
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { firstName, formatDate, initials, roleLabel } from "./format";
+import { firstName, formatDate, formatIsoDate, initials, roleLabel } from "./format";
 
 describe("formatação", () => {
   it("traduz papéis", () => {
@@ -13,6 +13,12 @@ describe("formatação", () => {
   it("formata datas em pt-BR com fuso fixo", () => {
     expect(formatDate("2026-12-03T12:00:00Z")).toBe("03/12/2026");
     expect(formatDate("invalida")).toBe("Data inválida");
+  });
+
+  it("formata datas ISO sem deslocamento de fuso", () => {
+    expect(formatIsoDate("1990-01-01")).toBe("01/01/1990");
+    expect(formatIsoDate("2026-12-05T12:00:00Z")).toBe("05/12/2026");
+    expect(formatIsoDate("invalida")).toBe("Data inválida");
   });
 
   it("extrai primeiro nome", () => {

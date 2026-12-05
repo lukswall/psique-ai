@@ -699,7 +699,8 @@ describe("AppNav", () => {
 
     expect(screen.getByRole("link", { name: "Convites" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Organização" })).toBeInTheDocument();
-    expect(screen.getByText("Casos").closest('[aria-disabled="true"]')).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Pacientes" })).toBeInTheDocument();
+    expect(screen.getByText("Documentos").closest('[aria-disabled="true"]')).not.toBeNull();
   });
 
   it("esconde administração para psicólogo sem organização", () => {

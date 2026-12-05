@@ -6,9 +6,9 @@ Sprints por objetivo, sem datas fixas. Não avançar automaticamente.
 |---|---|---|
 | 0 | Fundação, docs, CI, segurança, auth base | Demo vertical mínima com dados sintéticos |
 | 1 | Identidade e tenancy completas | Organização, convite, papéis e RLS testados |
-| 2 | Pacientes, consentimento e casos | CRUD clínico mínimo auditado |
+| 2 | Pacientes, consentimento, casos e primeiro laudo demonstrativo | Fluxo paciente → consentimento → caso → DOCX/PDF demonstrativo testado |
 | 3 | Instrumentos e resultados corrigidos | Catálogo versionado e validação de faixa |
-| 4 | Templates e motor de documentos | DOCX/PDF determinísticos com golden files |
+| 4 | Motor de documentos completo | Catálogo de templates, storage, golden files ampliados e PDF em produção |
 | 5 | Editor e versionamento | Editor Tiptap, diff e restauração |
 | 6 | IA assistiva com evidências | Sugestões revisáveis, schema e evals |
 | 7 | Revisão, aprovação e checklist | Bloqueio de pendências críticas |

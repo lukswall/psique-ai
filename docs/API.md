@@ -82,26 +82,69 @@ Resposta em desenvolvimento/staging:
 
 Em produção, `invite_url` é `null`. O envio de e-mail próprio ainda não está configurado; o convite também aparece no app do convidado.
 
-### Clínico (planejado)
-- `GET/POST /patients`
-- `GET/PATCH /patients/{id}`
-- `POST /patients/{id}/consents`
-- `GET/POST /cases`
-- `GET/PATCH /cases/{id}`
+### Clínico (Sprint 2, implementado)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/organizations/{id}/patients?query=&limit=` | Lista pacientes ativos; busca por nome |
+| POST | `/organizations/{id}/patients` | Cria paciente mínimo |
+| GET | `/organizations/{id}/patients/{patient_id}` | Detalhe com consentimento ativo |
+| PATCH | `/organizations/{id}/patients/{patient_id}` | Atualiza dados do paciente |
+| POST | `/organizations/{id}/patients/{patient_id}/consents` | Registra consentimento `document_generation` |
+| POST | `/organizations/{id}/patients/{patient_id}/consents/{consent_id}/revoke` | Revoga consentimento |
+| GET | `/organizations/{id}/cases?patient_id=&limit=` | Lista casos |
+| POST | `/organizations/{id}/cases` | Abre caso para paciente |
+| GET | `/organizations/{id}/cases/{case_id}` | Detalhe do caso |
+| PATCH | `/organizations/{id}/cases/{case_id}` | Atualiza título |
+| POST | `/organizations/{id}/cases/{case_id}/close` | Fecha caso |
+| POST | `/organizations/{id}/cases/{case_id}/reopen` | Reabre caso com auditoria |
+
+#### Criar paciente
+
+```json
+{
+  "full_name": "Paciente Sintético Alfa",
+  "birth_date": "1990-01-01",
+  "email": "paciente@example.com",
+  "phone": null
+}
+```
+
+O e-mail é opcional e usado apenas para contato administrativo. Nenhum documento é enviado por e-mail nesta etapa.
+
+#### Registrar consentimento
+
+```json
+{
+  "version": "2026-12-05"
+}
+```
+
+Criar ou exportar documento exige consentimento ativo do tipo `document_generation`. A revogação preserva o histórico e passa a bloquear novas criações e exportações.
+
+### Documentos (Sprint 2, fatia fina implementada)
+
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/organizations/{id}/document-templates` | Lista templates ativos (sistema + organização) |
+| POST | `/organizations/{id}/documents` | Cria rascunho e versão 1 imutável |
+| GET | `/organizations/{id}/documents?case_id=&limit=` | Lista documentos do caso |
+| GET | `/organizations/{id}/documents/{document_id}` | Documento com versão atual |
+| PATCH | `/organizations/{id}/documents/{document_id}` | Atualiza conteúdo e cria nova versão |
+| POST | `/organizations/{id}/documents/{document_id}/export?format=docx\|pdf` | Gera e transmite o arquivo |
+
+- O template demonstrativo `laudo_neuropsicologico_adulto_v1` é semeado pela migration `0007`.
+- O conteúdo é um snapshot JSONB por versão; versões não são editadas nem apagadas.
+- DOCX é gerado com `docxtpl`; PDF com WeasyPrint quando as bibliotecas de sistema estão disponíveis. Sem Pango, a API responde `503 pdf_unavailable` e o DOCX continua funcionando.
+- Exportação exige CRP preenchido, consentimento ativo, caso aberto e template ativo.
+- `Content-Disposition: attachment`, `Cache-Control: no-store` e nome `laudo-{8 primeiros caracteres do id}.docx|pdf`, sem nome do paciente.
+- Aprovação, assinatura, entrega e armazenamento de arquivos não existem nesta fatia.
+
+### Instrumentos e resultados (planejado)
+
 - `GET/POST /cases/{id}/assessments`
 - `POST /assessments/{id}/results`
 - `POST /assessments/{id}/interpretations`
-
-### Documentos (planejado)
-- `GET /document-templates`
-- `POST /documents`
-- `GET /documents/{id}`
-- `POST /documents/{id}/versions`
-- `GET /documents/{id}/versions/{version}`
-- `POST /documents/{id}/approve`
-- `POST /documents/{id}/export?format=pdf|docx`
-- `POST /documents/{id}/sign`
-- `POST /documents/{id}/deliveries`
 
 ### IA (planejado)
 - `POST /ai/suggestions`
@@ -140,7 +183,15 @@ Em produção, `invite_url` é `null`. O envio de e-mail próprio ainda não est
 
 ## 6. Estado atual
 
-Sprint 1 implementa `GET /`, `GET /health`, `GET /api/v1/health` e os endpoints de identidade e tenancy listados acima. Os demais módulos entram nas próximas sprints, por fatia vertical, com contrato e testes antes da UI.
+Sprint 1 implementa `GET /`, `GET /health`, `GET /api/v1/health` e os endpoints de identidade e tenancy. Sprint 2 adiciona pacientes, consentimentos, casos e a fatia fina de documentos (rascunho versionado + exportação DOCX/PDF). Os demais módulos entram nas próximas sprints, por fatia vertical, com contrato e testes antes da UI.
+
+### Erros específicos do Sprint 2
+
+- `403 crp_required` ao criar/exportar documento sem CRP no perfil.
+- `409 consent_required` ao criar/exportar sem consentimento ativo.
+- `409 case_closed` ao criar/exportar com caso fechado.
+- `409 template_unavailable` quando o template não está ativo.
+- `503 pdf_unavailable` quando o PDF não pode ser renderizado no ambiente.
 
 ### Autenticação no frontend
 

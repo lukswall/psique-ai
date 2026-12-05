@@ -45,6 +45,12 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --frozen
+      - name: Install WeasyPrint system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libpango-1.0-0 libpangocairo-1.0-0 libpangoft2-1.0-0 libharfbuzz0b \
+            libjpeg8 libopenjp2-7 fonts-dejavu-core
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy app

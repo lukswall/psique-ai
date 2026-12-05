@@ -2,9 +2,71 @@
 
 ## Estado atual
 
-**Sprint 1 concluído e mergeado no `main`; validação ponta a ponta no staging pendente.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
+**Sprint 1 concluído e mergeado no `main`. Sprint 2 implementado na branch `feat/sprint-2-first-report`, aguardando revisão e merge.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente seguem estáveis. O Sprint 2 adiciona pacientes, consentimento, casos e uma fatia fina do motor de documentos com laudo demonstrativo DOCX/PDF.
 
-A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14) e o PR #12 do Dependabot também foi mergeado. O hardening do CI entrou pelo PR #15 (`12a382c`), seguido dos PRs #10, #11 e #13 do Dependabot em 05/12/2026; o gitleaks v3 rodou com sucesso no `main`.
+A suíte do backend está em **127 testes passando + 1 pulado** (PDF no Windows) com **95,01% de cobertura**. A suíte web está em **130 testes passando** com **96,24% statements / 90,97% branches / 96,73% lines**. O build de produção do Next.js compila 19 rotas. O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14); o hardening do CI entrou pelo PR #15 (`12a382c`), seguido dos PRs #10, #11 e #13 do Dependabot em 05/12/2026.
+
+## Sprint 2 — implementado na branch
+
+### Objetivo entregue
+
+Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abrir caso, criar laudo neuropsicológico adulto a partir do template demonstrativo, pré-visualizar, editar com nova versão e baixar DOCX; PDF em ambiente Linux com WeasyPrint. Sem IA, aprovação, assinatura, entrega ou storage.
+
+### Backend
+
+- Modelos `Patient`, `Consent`, `Case`, `DocumentTemplate`, `Document` e `DocumentVersion`.
+- Migration `0007_patients_cases_documents` com seis tabelas, constraints, índices, RLS, grants e seed do template `laudo_neuropsicologico_adulto_v1`.
+- Serviços e schemas de pacientes, consentimentos, casos e documentos.
+- Criação de documento com snapshot JSONB imutável e hash SHA-256 canônico.
+- Exportação DOCX via `docxtpl` e PDF via WeasyPrint, com fallback `503 pdf_unavailable` quando Pango não está disponível.
+- Validações: CRP, consentimento ativo, caso aberto, template ativo, mesmo tenant, seções obrigatórias e limites de tamanho.
+- Auditoria: `patient.created`, `patient.updated`, `consent.granted`, `consent.revoked`, `case.created`, `case.closed`, `case.reopened`, `document.created`, `document.version_created`, `document.exported`, sem conteúdo clínico.
+- Rotas: pacientes, consentimentos, casos, templates e documentos em `app/api/v1/routes/`.
+- Template DOCX demonstrativo gerado por `scripts/build_demo_template.py`; template HTML espelho para PDF.
+- Testes: `test_clinical_services.py`, `test_clinical_routes.py`, `test_document_renderer.py`, atualizações em `test_models.py` e `test_rls.py`.
+
+### Frontend
+
+- `/app/patients`: lista, busca por nome, estado vazio e ação "Novo paciente".
+- `/app/patients/new`: cadastro com validação de nome, nascimento e e-mail opcional.
+- `/app/patients/[id]`: dados, consentimento (registrar/revogar), casos e abertura de novo caso.
+- `/app/cases/[id]`: documentos do caso, ação "Criar laudo" e fechar/reabrir com confirmação.
+- `/app/documents/new?case_id=`: formulário do laudo com seções, local, data e template demonstrativo; bloqueio por consentimento/caso/template.
+- `/app/documents/[id]`: pré-visualização em React, download DOCX/PDF e edição com nova versão.
+- Navegação autenticada ganhou "Pacientes"; "Documentos" permanece como item futuro.
+- Estados de erro em PT-BR, `aria-invalid`, `aria-describedby`, confirmação em ações destrutivas e axe nos formulários clínicos.
+- Download via `fetch` autenticado com `Content-Disposition` e `Cache-Control: no-store`.
+
+### Testes executados
+
+| Comando | Resultado |
+|---|---|
+| `uv run ruff check .` | OK |
+| `uv run ruff format --check .` | OK |
+| `uv run mypy app` | OK — 52 arquivos |
+| `uv run pytest --cov=app --cov-fail-under=80` | 127 passando, 1 pulado, 95,01% |
+| `alembic upgrade head` local | OK — `0001` → `0007` |
+| `pnpm --filter web lint` | OK |
+| `pnpm --filter web typecheck` | OK |
+| `pnpm --filter web test:coverage` | 130 testes, 96,24% statements, 90,97% branches |
+| `pnpm --filter web build` | OK — 19 rotas |
+| `pnpm format:check` | OK |
+| CI API no PR #16 | 128 passando no Linux, incluindo o golden test de PDF com WeasyPrint |
+| CI Web no PR #16 | 130 passando; gitleaks e Vercel verdes |
+
+### Riscos e bloqueios do Sprint 2
+
+- Template demonstrativo sem validação clínica; exige curadoria de dois profissionais antes de uso real.
+- WeasyPrint no Windows requer GTK/Pango; PDF é validado em CI/staging Linux. O DOCX é o artefato local garantido.
+- Matriz final de papéis para dados clínicos ainda aguarda revisão humana/jurídica.
+- Sem storage, assinatura, aprovação formal ou entrega nesta fatia.
+- Migração ainda não aplicada no Supabase staging.
+
+### Próximo passo do Sprint 2
+
+1. Revisar o diff e os testes com o Reviewer.
+2. Aplicar `0007` no staging e validar o fluxo no navegador com dados sintéticos.
+3. Autorizar merge e, depois, planejar o Sprint 3 (instrumentos e resultados corrigidos).
 
 ## Sprint 1 — concluído
 
@@ -88,7 +150,9 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 ## Bloqueios
 
 - Validação ponta a ponta no staging ainda não foi feita pelo navegador (cadastro → onboarding → convite → aceite).
+- Migration `0007` ainda não aplicada no Supabase staging.
 - Formato oficial do CRP e matriz final de acesso a dados clínicos aguardam revisão humana/jurídica.
+- Template de laudo demonstrativo sem validação clínica formal.
 - Envio de e-mail transacional próprio não configurado; em staging o link do convite é exibido ao admin.
 - Sonar, Sentry, IA, assinatura e pagamento não configurados.
 - Vercel consolidada em 05/12/2026: `psique-ai` (root `apps/web`) e `api`; projeto legado da raiz removido.
@@ -96,12 +160,18 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 
 ## Próximo passo
 
-1. Validar o fluxo completo no staging com dois usuários sintéticos, incluindo o link de convite e o callback.
-2. Confirmar os checks da Vercel após a consolidação (projeto `psique-ai`, root `apps/web`) — previews verdes nos PRs #10/#11/#13.
-3. Planejar o Sprint 2 (pacientes, consentimentos e casos) sem avançar automaticamente.
+1. Revisar o PR #16 (`feat/sprint-2-first-report`), com foco em segurança, acessibilidade e escopo.
+2. Aplicar a migration `0007` no staging e validar o fluxo de laudo demonstrativo com dados sintéticos.
+3. Autorizar o merge; depois, planejar o Sprint 3 (instrumentos e resultados corrigidos) sem avançar automaticamente.
 
 ## Decisões recentes
 
+- Sprint 2 antecipa uma fatia fina do motor de documentos (laudo DOCX/PDF demonstrativo) para permitir o primeiro teste de criação de laudo.
+- Conteúdo de documento é snapshot JSONB imutável por versão, com hash SHA-256 canônico e template/versão pinados.
+- Consentimento ativo `document_generation` é obrigatório para criar e exportar; exportação revalida CRP, consentimento e caso aberto.
+- DOCX via `docxtpl` é o artefato garantido no Windows; PDF via WeasyPrint é validado em CI/staging Linux.
+- Todos os membros ativos podem gerenciar dados clínicos provisoriamente; matriz final pendente.
+- Arquivos são gerados sob demanda, transmitidos com `Cache-Control: no-store` e não são armazenados nesta etapa.
 - RLS aplicada com `SET LOCAL ROLE authenticated` + claims por transação, validada no staging.
 - Convites usam `generateLink` no backend; `service_role` nunca vai ao navegador.
 - `owner` único por organização, protegido por trigger; transferência de propriedade fora do Sprint 1.
