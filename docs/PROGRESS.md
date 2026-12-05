@@ -51,6 +51,8 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 | `pnpm --filter web test:coverage` | 130 testes, 96,24% statements, 90,97% branches |
 | `pnpm --filter web build` | OK — 19 rotas |
 | `pnpm format:check` | OK |
+| CI API no PR #16 | 128 passando no Linux, incluindo o golden test de PDF com WeasyPrint |
+| CI Web no PR #16 | 130 passando; gitleaks e Vercel verdes |
 
 ### Riscos e bloqueios do Sprint 2
 
@@ -158,7 +160,7 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 
 ## Próximo passo
 
-1. Revisar a branch `feat/sprint-2-first-report` (código, segurança e acessibilidade) e corrigir o que for apontado.
+1. Revisar o PR #16 (`feat/sprint-2-first-report`), com foco em segurança, acessibilidade e escopo.
 2. Aplicar a migration `0007` no staging e validar o fluxo de laudo demonstrativo com dados sintéticos.
 3. Autorizar o merge; depois, planejar o Sprint 3 (instrumentos e resultados corrigidos) sem avançar automaticamente.
 
