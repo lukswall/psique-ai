@@ -2,11 +2,11 @@
 
 ## Estado atual
 
-**Sprint 1 concluído e mergeado no `main`. Sprint 2 implementado na branch `feat/sprint-2-first-report`, aguardando revisão e merge.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente seguem estáveis. O Sprint 2 adiciona pacientes, consentimento, casos e uma fatia fina do motor de documentos com laudo demonstrativo DOCX/PDF.
+**Sprint 1 e Sprint 2 concluídos e mergeados no `main`.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente seguem estáveis. O Sprint 2 adiciona pacientes, consentimento, casos e uma fatia fina do motor de documentos com laudo demonstrativo DOCX/PDF, mergeado em `967501d` (PR #16).
 
 A suíte do backend está em **127 testes passando + 1 pulado** (PDF no Windows) com **95,01% de cobertura**. A suíte web está em **130 testes passando** com **96,24% statements / 90,97% branches / 96,73% lines**. O build de produção do Next.js compila 19 rotas. O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14); o hardening do CI entrou pelo PR #15 (`12a382c`), seguido dos PRs #10, #11 e #13 do Dependabot em 05/12/2026.
 
-## Sprint 2 — implementado na branch
+## Sprint 2 — concluído
 
 ### Objetivo entregue
 
@@ -46,6 +46,7 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 | `uv run mypy app` | OK — 52 arquivos |
 | `uv run pytest --cov=app --cov-fail-under=80` | 127 passando, 1 pulado, 95,01% |
 | `alembic upgrade head` local | OK — `0001` → `0007` |
+| `alembic upgrade head` Supabase staging | OK — `0006` → `0007`; RLS ativa nas seis tabelas e template semeado |
 | `pnpm --filter web lint` | OK |
 | `pnpm --filter web typecheck` | OK |
 | `pnpm --filter web test:coverage` | 130 testes, 96,24% statements, 90,97% branches |
@@ -53,6 +54,8 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 | `pnpm format:check` | OK |
 | CI API no PR #16 | 128 passando no Linux, incluindo o golden test de PDF com WeasyPrint |
 | CI Web no PR #16 | 130 passando; gitleaks e Vercel verdes |
+| CI API e CI Web no `main` | Verdes após o merge |
+| Vercel produção | Deploys de `psique-ai` e `api` concluídos; `/health` da API responde `200` |
 
 ### Riscos e bloqueios do Sprint 2
 
@@ -60,13 +63,12 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 - WeasyPrint no Windows requer GTK/Pango; PDF é validado em CI/staging Linux. O DOCX é o artefato local garantido.
 - Matriz final de papéis para dados clínicos ainda aguarda revisão humana/jurídica.
 - Sem storage, assinatura, aprovação formal ou entrega nesta fatia.
-- Migração ainda não aplicada no Supabase staging.
 
 ### Próximo passo do Sprint 2
 
-1. Revisar o diff e os testes com o Reviewer.
-2. Aplicar `0007` no staging e validar o fluxo no navegador com dados sintéticos.
-3. Autorizar merge e, depois, planejar o Sprint 3 (instrumentos e resultados corrigidos).
+1. Validar o fluxo no navegador em staging com dados sintéticos.
+2. Corrigir eventuais achados de uso e acessibilidade.
+3. Planejar o Sprint 3 (instrumentos e resultados corrigidos) sem avançar automaticamente.
 
 ## Sprint 1 — concluído
 
@@ -150,7 +152,7 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 ## Bloqueios
 
 - Validação ponta a ponta no staging ainda não foi feita pelo navegador (cadastro → onboarding → convite → aceite).
-- Migration `0007` ainda não aplicada no Supabase staging.
+- Fluxo de laudo do Sprint 2 ainda não foi validado manualmente no navegador em staging.
 - Formato oficial do CRP e matriz final de acesso a dados clínicos aguardam revisão humana/jurídica.
 - Template de laudo demonstrativo sem validação clínica formal.
 - Envio de e-mail transacional próprio não configurado; em staging o link do convite é exibido ao admin.
@@ -160,9 +162,9 @@ Fatia vertical fina: cadastrar paciente sintético, registrar consentimento, abr
 
 ## Próximo passo
 
-1. Revisar o PR #16 (`feat/sprint-2-first-report`), com foco em segurança, acessibilidade e escopo.
-2. Aplicar a migration `0007` no staging e validar o fluxo de laudo demonstrativo com dados sintéticos.
-3. Autorizar o merge; depois, planejar o Sprint 3 (instrumentos e resultados corrigidos) sem avançar automaticamente.
+1. Validar no navegador em staging o fluxo paciente → consentimento → caso → laudo → download DOCX/PDF, com dados sintéticos.
+2. Corrigir eventuais achados de uso e acessibilidade.
+3. Planejar o Sprint 3 (instrumentos e resultados corrigidos) sem avançar automaticamente.
 
 ## Decisões recentes
 
