@@ -395,3 +395,78 @@ def test_user_cannot_read_or_update_other_user(db: Session) -> None:
         {"id": bia.id},
     )
     assert updated.rowcount == 0
+
+
+def test_clinical_tables_have_rls_enabled(db: Session) -> None:
+    as_admin(db)
+
+    rows = db.execute(
+        text(
+            """
+            select relname, relrowsecurity
+            from pg_class
+            where relname in (
+              'patients', 'consents', 'cases',
+              'document_templates', 'documents', 'document_versions'
+            )
+            order by relname
+            """
+        )
+    ).all()
+
+    assert len(rows) == 6
+    assert all(enabled for _, enabled in rows)
+
+
+def test_clinical_data_is_isolated_between_tenants(db: Session) -> None:
+    ana = make_user("ana")
+    bia = make_user("bia")
+
+    as_user(db, ana)
+    ana_org = create_org(db, name="Clinica Ana", slug="clinica-ana")
+    ana_patient = db.execute(
+        text(
+            """
+            insert into patients 
+                (id, organization_id, full_name, birth_date, status, created_by)
+            values (gen_random_uuid(), :org, 'Paciente Ana', '1990-01-01', 'active', :user)
+            returning id
+            """
+        ),
+        {"org": ana_org, "user": ana.id},
+    ).scalar_one()
+
+    as_user(db, bia)
+    bia_org = create_org(db, name="Clinica Bia", slug="clinica-bia")
+
+    assert db.execute(text("select count(*) from patients")).scalar() == 0
+    assert db.execute(text("select count(*) from cases")).scalar() == 0
+    assert db.execute(text("select count(*) from documents")).scalar() == 0
+
+    with pytest.raises(DBAPIError), db.begin_nested():
+        db.execute(
+            text(
+                """
+                    insert into patients
+                    (id, organization_id, full_name, birth_date, status, created_by)
+                    values (
+                      gen_random_uuid(), :org, 'Paciente Invasor',
+                      '1990-01-01', 'active', :user
+                    )
+                    """
+            ),
+            {"org": ana_org, "user": bia.id},
+        )
+
+    as_user(db, ana)
+    assert db.execute(text("select count(*) from patients")).scalar() == 1
+    assert scalar(db, "select app.is_org_member(:org)", org=bia_org) is False
+    assert ana_patient is not None
+
+
+def test_anon_cannot_read_clinical_tables(db: Session) -> None:
+    as_anon(db)
+
+    for table in ("patients", "consents", "cases", "documents", "document_versions"):
+        with pytest.raises(DBAPIError), db.begin_nested():
+            db.execute(text(f"select * from {table}"))

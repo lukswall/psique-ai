@@ -12,15 +12,17 @@
 | E2E | Playwright | Jornadas críticas no staging | Planejado |
 | IA | Pytest + mocks | Schema, injeção, evidências e regressão | Futuro |
 
-## 2. Estado atual (Sprint 1)
+## 2. Estado atual (Sprints 1 e 2)
 
 | Suíte | Testes | Cobertura |
 |---|---|---|
-| Web (`vitest`) | 97 em 15 arquivos | 98,66% statements/lines, 95,26% branches, 97,97% functions |
-| API (`pytest`) | 102 | 97,41% statements |
+| Web (`vitest`) | 130 em 18 arquivos | 96,24% statements, 90,97% branches, 94,80% functions, 96,73% lines |
+| API (`pytest`) | 127 passando + 1 pulado (PDF no Windows) | 95,01% statements |
 
-- Os testes de RLS usam dois usuários sintéticos e cobrem isolamento entre organizações, convites, papéis e auditoria.
+- Os testes de RLS usam dois usuários sintéticos e cobrem isolamento entre organizações, convites, papéis, auditoria e as seis tabelas clínicas do Sprint 2.
 - O frontend exclui da cobertura a composição server-side e o glue de framework: `src/app/**/page.tsx`, layouts, `error.tsx`, `src/proxy.ts` e clientes de servidor/Supabase. Fluxos de cliente, regras puras e componentes são testados.
+- Sprint 2 cobre: validação de paciente/caso/laudo, consentimento, criação e edição versionada, exportação DOCX/PDF, cabeçalhos de download, erros `403`/`409`/`503` e axe nos formulários clínicos.
+- O teste de PDF é pulado localmente quando o WeasyPrint não encontra Pango; no CI Linux as bibliotecas de sistema são instaladas e o teste roda.
 - Comandos:
 
 ```powershell
@@ -71,7 +73,9 @@ uv run mypy app
 
 ## 7. Segurança
 
-- Testes de IDOR e troca de tenant em organizações, membros, convites e auditoria.
+- Testes de IDOR e troca de tenant em organizações, membros, convites, auditoria, pacientes, casos e documentos.
+- Exportação revalida CRP, consentimento e caso aberto; arquivos usam `Cache-Control: no-store`.
+- Logs e eventos de auditoria não recebem conteúdo clínico.
 - Validação de upload.
 - Rate limit.
 - Headers e CORS.
@@ -83,7 +87,7 @@ uv run mypy app
 | Workflow | Verificações |
 |---|---|
 | CI Web | `pnpm format:check`, lint, typecheck, testes com cobertura e build |
-| CI API | Ruff, `ruff format --check`, Mypy e Pytest com cobertura mínima de 80% |
+| CI API | Ruff, `ruff format --check`, Mypy, dependências de sistema do WeasyPrint e Pytest com cobertura mínima de 80% |
 | Security | gitleaks (push/semanal), CodeQL e dependency review quando habilitados |
 | Vercel | Preview de `web` e `api` em cada PR |
 
@@ -92,6 +96,7 @@ Observações:
 - PRs do Dependabot pulam o gitleaks porque o token restrito recebe 403 ao listar commits via API. O scan continua no `main` e no agendamento semanal.
 - O dependency review exige GitHub Advanced Security em repositório privado e só roda com `DEPENDENCY_REVIEW_ENABLED=true`.
 - E2E smoke em `main` entra quando o harness Playwright for criado.
+- O job API instala `libpango`, `libpangoft2`, `libharfbuzz`, `libjpeg`, `libopenjp2` e fontes DejaVu para o teste golden de PDF.
 
 ## 9. Definition of Done
 

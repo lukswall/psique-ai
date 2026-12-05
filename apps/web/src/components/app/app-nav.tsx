@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, FileText, FolderOpen, LayoutDashboard, Mail, Settings } from "lucide-react";
+import { Building2, FileText, LayoutDashboard, Mail, Settings, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -12,10 +12,7 @@ interface AppNavProps {
   hasOrganization: boolean;
 }
 
-const upcomingLinks = [
-  { label: "Casos", icon: FolderOpen },
-  { label: "Documentos", icon: FileText },
-];
+const upcomingLinks = [{ label: "Documentos", icon: FileText }];
 
 export function AppNav({ isAdmin, hasOrganization }: AppNavProps) {
   const pathname = usePathname();
@@ -24,6 +21,7 @@ export function AppNav({ isAdmin, hasOrganization }: AppNavProps) {
     { href: "/app", label: "Visão geral", icon: LayoutDashboard, exact: true },
     ...(hasOrganization
       ? [
+          { href: "/app/patients", label: "Pacientes", icon: Users, exact: false },
           {
             href: "/app/settings/organization",
             label: "Organização",

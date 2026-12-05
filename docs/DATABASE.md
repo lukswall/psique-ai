@@ -11,7 +11,7 @@
 - Auditoria append-only.
 - Exclusão lógica para conteúdo clínico; física apenas sem obrigação de guarda.
 
-## 2. Modelo atual (Sprint 1)
+## 2. Modelo atual (Sprints 1 e 2)
 
 | Tabela | Campos principais |
 |---|---|
@@ -20,6 +20,12 @@
 | `memberships` | `organization_id`, `user_id`, `role`, `status` |
 | `invites` | `organization_id`, `email`, `role`, `expires_at`, `accepted_at`, `revoked_at`, `created_by` |
 | `audit_events` | `organization_id`, `actor_id`, `action`, `resource_type`, `resource_id`, `metadata`, `ip_address`, `user_agent` |
+| `patients` | `organization_id`, `full_name`, `birth_date`, `email`, `phone`, `status`, `created_by` |
+| `consents` | `organization_id`, `patient_id`, `type`, `version`, `granted_at`, `granted_by`, `revoked_at` |
+| `cases` | `organization_id`, `patient_id`, `title`, `status`, `opened_at`, `closed_at`, `created_by` |
+| `document_templates` | `organization_id` (nulo para sistema), `code`, `name`, `document_type`, `version`, `template_file`, `status`, `is_system` |
+| `documents` | `organization_id`, `case_id`, `template_id`, `template_version`, `document_type`, `title`, `status`, `current_version_no`, `created_by` |
+| `document_versions` | `document_id`, `version_no`, `content` (jsonb), `content_hash` (SHA-256), `created_by` |
 
 Regras do Sprint 1:
 
@@ -31,6 +37,18 @@ Regras do Sprint 1:
 - `invites.role` aceita apenas `admin` e `psychologist`.
 - Um único convite pendente por `(organization_id, lower(email))`.
 - Convites expiram em 7 dias e podem ser revogados antes do aceite.
+
+Regras do Sprint 2:
+
+- `patients.birth_date` não pode estar no futuro (validação de aplicação).
+- Um único consentimento ativo por `(patient_id, type)` via índice parcial.
+- `consents` são revogados com `revoked_at`, sem apagar histórico.
+- `cases.closed_at` é preenchido se e somente se `status = 'closed'`.
+- `document_templates (code, version)` é único; o template de sistema não tem `organization_id`.
+- `document_versions (document_id, version_no)` é único e `content_hash` guarda o SHA-256 do JSON canônico.
+- `documents.template_version` fica pinado no momento da criação.
+- `document_versions` não tem policy de UPDATE/DELETE para `authenticated`: versões são imutáveis.
+- Nenhuma tabela usa `ON DELETE CASCADE` para conteúdo clínico nesta etapa.
 
 ## 3. Modelo alvo do MVP
 
@@ -92,6 +110,12 @@ A migration `0006_invite_discovery` adiciona `app.has_pending_invite(org uuid)` 
 | `memberships` | membro da organização | admin | admin, com owner protegido | admin, com owner protegido |
 | `invites` | admin ou e-mail do convidado | admin | admin | admin |
 | `audit_events` | admin da organização ou próprio ator | ator = `auth.uid()` | — | — |
+| `patients` | membro da organização | membro da organização | membro da organização | — |
+| `consents` | membro da organização | membro da organização | membro da organização (revogar) | — |
+| `cases` | membro da organização | membro da organização | membro da organização | — |
+| `document_templates` | membro da organização ou template de sistema | — | — | — |
+| `documents` | membro da organização | membro da organização | membro da organização | — |
+| `document_versions` | membro da organização via documento | membro da organização via documento | — | — |
 
 - `audit_events` é append-only para `authenticated`.
 - Trigger impede remover ou rebaixar o `owner` e promovê-lo por update.
@@ -131,5 +155,6 @@ Cadeia atual:
 | `0004_rls_policies` | funções, policies, grants e proteção do owner |
 | `0005_enable_rls_invites` | habilita RLS em `invites` |
 | `0006_invite_discovery` | descoberta de convite e auditoria do próprio ator |
+| `0007_patients_cases_documents` | pacientes, consentimentos, casos, templates, documentos, versões, RLS e seed do template demonstrativo |
 
 `alembic upgrade head` foi aplicado no PostgreSQL local de testes e no Supabase staging. A RLS foi validada com usuários sintéticos: membro enxerga a própria organização; usuário de outra organização não enxerga dados; psicólogo não gerencia convites.

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Laudo neuropsicológico — documento demonstrativo</title>
+    <style>
+      @page {
+        size: A4;
+        margin: 22mm 18mm 20mm;
+
+        @top-center {
+          content: "DOCUMENTO DEMONSTRATIVO — DADOS SINTÉTICOS — NÃO ASSINADO";
+          font-family: "DejaVu Sans", sans-serif;
+          font-size: 8pt;
+          color: #b91c1c;
+        }
+
+        @bottom-center {
+          content: "Página " counter(page) " de " counter(pages);
+          font-family: "DejaVu Sans", sans-serif;
+          font-size: 8pt;
+          color: #666666;
+        }
+      }
+
+      body {
+        font-family: "DejaVu Sans", sans-serif;
+        font-size: 10.5pt;
+        line-height: 1.45;
+        color: #111111;
+      }
+
+      .notice {
+        border: 2px solid #b91c1c;
+        color: #b91c1c;
+        padding: 6px 10px;
+        text-align: center;
+        font-weight: bold;
+        margin-bottom: 18px;
+      }
+
+      h1 {
+        text-align: center;
+        font-size: 16pt;
+        margin: 0 0 20px;
+        letter-spacing: 0.04em;
+      }
+
+      h2 {
+        font-size: 11.5pt;
+        margin: 18px 0 6px;
+        padding-bottom: 2px;
+        border-bottom: 1px solid #dddddd;
+      }
+
+      p {
+        margin: 6px 0;
+        white-space: pre-wrap;
+      }
+
+      .meta p {
+        margin: 2px 0;
+      }
+
+      .place-date {
+        margin-top: 24px;
+        text-align: right;
+      }
+
+      .signature {
+        margin-top: 42px;
+        text-align: center;
+        page-break-inside: avoid;
+      }
+
+      .signature .line {
+        margin: 0 auto 4px;
+        width: 70%;
+        border-top: 1px solid #111111;
+      }
+
+      .unsigned {
+        margin-top: 10px;
+        font-size: 9pt;
+        color: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="notice">{{ demo_notice }}</div>
+
+    <h1>LAUDO NEUROPSICOLÓGICO</h1>
+
+    <section class="meta" aria-label="Identificação">
+      <p><strong>Paciente:</strong> {{ patient.full_name }}</p>
+      <p><strong>Data de nascimento:</strong> {{ patient.birth_date }} ({{ patient.age }})</p>
+      <p>
+        <strong>Profissional:</strong> {{ professional.full_name }} — CRP {{ professional.crp }}
+      </p>
+    </section>
+
+    <h2>1. Motivo/objetivo</h2>
+    <p>{{ sections.motivo }}</p>
+
+    <h2>2. Procedimentos e instrumentos</h2>
+    <p>{{ sections.procedimentos }}</p>
+
+    <h2>3. Resultados</h2>
+    <p>{{ sections.resultados }}</p>
+
+    <h2>4. Interpretação</h2>
+    <p>{{ sections.interpretacao }}</p>
+
+    <h2>5. Conclusão e considerações</h2>
+    <p>{{ sections.conclusao }}</p>
+
+    {% if sections.referencias %}
+    <h2>6. Referências</h2>
+    <p>{{ sections.referencias }}</p>
+    {% endif %}
+
+    <p class="place-date">{{ place }}, {{ date }}.</p>
+
+    <div class="signature">
+      <div class="line"></div>
+      <p>{{ professional.full_name }}</p>
+      <p>CRP {{ professional.crp }}</p>
+      <p class="unsigned">Documento demonstrativo. Não assinado.</p>
+    </div>
+  </body>
+</html>

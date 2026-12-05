@@ -67,6 +67,89 @@ export interface InviteAcceptResponse {
   role: Role;
 }
 
+export interface Consent {
+  id: string;
+  type: string;
+  version: string;
+  granted_at: string;
+  revoked_at: string | null;
+}
+
+export interface Patient {
+  id: string;
+  full_name: string;
+  birth_date: string;
+  email: string | null;
+  phone: string | null;
+  status: string;
+  created_at: string;
+  active_consent: Consent | null;
+}
+
+export interface ClinicalCase {
+  id: string;
+  patient_id: string;
+  patient_name: string;
+  title: string;
+  status: string;
+  opened_at: string;
+  closed_at: string | null;
+  created_at: string;
+  document_count: number;
+}
+
+export interface DocumentTemplate {
+  id: string;
+  code: string;
+  name: string;
+  document_type: string;
+  version: number;
+  is_system: boolean;
+}
+
+export interface DocumentSections {
+  motivo: string;
+  procedimentos: string;
+  resultados: string;
+  interpretacao: string;
+  conclusao: string;
+  referencias: string;
+}
+
+export interface DocumentContent {
+  patient: { full_name: string; birth_date: string };
+  professional: { full_name: string; crp: string };
+  sections: DocumentSections;
+  place: string;
+  date: string;
+}
+
+export interface DocumentVersion {
+  version_no: number;
+  content: DocumentContent;
+  content_hash: string;
+  created_at: string;
+}
+
+export interface ClinicalDocumentSummary {
+  id: string;
+  case_id: string;
+  case_title: string;
+  patient_name: string;
+  template_code: string;
+  reference_code: string;
+  title: string;
+  document_type: string;
+  status: string;
+  current_version_no: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ClinicalDocument extends ClinicalDocumentSummary {
+  current_version: DocumentVersion;
+}
+
 export interface ApiErrorDetail {
   field: string;
   message: string;
