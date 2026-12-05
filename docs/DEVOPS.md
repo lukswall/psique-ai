@@ -23,11 +23,12 @@ Projetos Supabase separados para staging e produção. Preview nunca acessa prod
 | `deploy-api` | main/tag | Docker, GHCR, deploy, migrations (planejado) |
 | `release` | tag | changelog e release (planejado) |
 
-CodeQL e dependency review em repositório privado exigem GitHub Advanced Security. Ambos ficam condicionados à variável `CODESCAN_ENABLED=true`; gitleaks permanece ativo sem custo adicional. Auditoria automatizada de dependências (`pnpm audit`, `pip-audit`) e Trivy entram junto com o pipeline de deploy.
+CodeQL e dependency review em repositório privado exigem GitHub Advanced Security. O CodeQL fica condicionado a `CODESCAN_ENABLED=true`; o dependency review exige GHAS e `DEPENDENCY_REVIEW_ENABLED=true`. O gitleaks permanece ativo sem custo adicional, mas é pulado em PRs do Dependabot por limitação do token; roda no `main` e no agendamento semanal. Auditoria automatizada de dependências (`pnpm audit`, `pip-audit`) e Trivy entram junto com o pipeline de deploy.
 
 ## 3. Deploy
 
-- Web: projeto Vercel com Root Directory `apps/web`; preview por PR; produção em `main`. Não conectar a raiz do monorepo.
+- Web: projeto Vercel `psique-ai` com Root Directory `apps/web`; preview por PR; produção em `main`. Não conectar a raiz do monorepo. O projeto legado da raiz foi removido em 05/12/2026.
+- Vercel: manter apenas os projetos `psique-ai` (web) e `api`.
 - Vercel: o e-mail do autor do commit precisa estar associado à conta GitHub. Usar o endereço noreply `ID+usuario@users.noreply.github.com`.
 - Vercel: Node.js `24.x` via `engines.node` no root e em `apps/web`, alinhado ao CI.
 - API: imagem Docker; deploy em Render/Fly/VPS; migrations antes do tráfego.

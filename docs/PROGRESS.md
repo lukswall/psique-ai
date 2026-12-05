@@ -2,9 +2,9 @@
 
 ## Estado atual
 
-**Sprint 1 implementado em código, aguardando revisão humana e validação ponta a ponta no staging.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
+**Sprint 1 concluído e mergeado no `main`; validação ponta a ponta no staging pendente.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente estão implementados. O build de produção do Next.js passou e a suíte web tem 97 testes com 98,66% de cobertura.
 
-A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O código está no branch `feat/sprint-1-identity-tenancy`, commit `8e654f6`, com PR #14 aberto para revisão.
+A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passando** e **97,41% de cobertura** (gate de 80% aprovado). O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14) e o PR #12 do Dependabot também foi mergeado. O hardening do CI está no PR #15.
 
 ## Sprint 1 — concluído
 
@@ -68,7 +68,8 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 | `alembic upgrade head` Supabase staging | OK — `0004` → `0006` |
 | Smoke test de RLS no staging | OK — isolamento e convite validados |
 | `pnpm --filter web test` | 97 testes passando |
-| `git push` + PR | OK — branch `feat/sprint-1-identity-tenancy`, PR #14 |
+| `git push` + PR | OK — PR #14 mergeado em `5bb8df3` |
+| PR #15 (CI hardening) | Aberto — workflows e `docs/TESTING.md` |
 
 ## Sprint 0 — histórico
 
@@ -81,7 +82,7 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 - CI Web, CI API e Security verdes; gitleaks ativo.
 - Storybook 11 com addon de acessibilidade.
 - Supabase staging conectado por conexão direta (porta 5432).
-- Vercel com projetos `psique-ai`, `web` e `api`; consolidação pendente.
+- Vercel com projetos `psique-ai`, `web` e `api`; consolidação concluída em 05/12/2026 (web renomeado para `psique-ai`, projeto da raiz removido).
 
 ## Bloqueios
 
@@ -89,15 +90,15 @@ A suíte completa do backend foi reexecutada em 04/12/2026: **102 testes passand
 - Formato oficial do CRP e matriz final de acesso a dados clínicos aguardam revisão humana/jurídica.
 - Envio de e-mail transacional próprio não configurado; em staging o link do convite é exibido ao admin.
 - Sonar, Sentry, IA, assinatura e pagamento não configurados.
-- PRs #10–#13 do Dependabot (actions) abertos; aguardam revisão e autorização.
-- Vercel mantém três projetos (`psique-ai`, `web`, `api`); revisar consolidação.
-- Deploy do Sprint 1 ainda não foi executado; o merge depende de revisão humana.
+- PRs #10, #11 e #13 do Dependabot aguardam o merge do PR #15 (correção do CI); #12 já foi mergeado.
+- Vercel consolidada em 05/12/2026: `psique-ai` (root `apps/web`) e `api`; projeto legado da raiz removido.
+- Deploy de produção do Sprint 1 ainda não foi executado; previews da Vercel estão verdes.
 
 ## Próximo passo
 
 1. Validar o fluxo completo no staging com dois usuários sintéticos, incluindo o link de convite e o callback.
-2. Revisar o PR #14 (`feat/sprint-1-identity-tenancy`) e autorizar o merge.
-3. Triar os PRs #10–#13 do Dependabot e revisar a consolidação dos projetos Vercel.
+2. Revisar e mergear o PR #15; em seguida, os PRs #10, #11 e #13 do Dependabot.
+3. Confirmar os checks da Vercel após a consolidação (projeto `psique-ai`, root `apps/web`).
 4. Planejar o Sprint 2 (pacientes, consentimentos e casos) sem avançar automaticamente.
 
 ## Decisões recentes
