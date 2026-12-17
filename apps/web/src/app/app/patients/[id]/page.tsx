@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CalendarDays, FolderOpen, PlusCircle, ShieldCheck } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  ClipboardCheck,
+  FolderOpen,
+  PlusCircle,
+  ShieldCheck,
+} from "lucide-react";
 
 import { CaseForm } from "@/components/app/case-form";
 import { ConsentActions } from "@/components/app/consent-actions";
@@ -9,10 +16,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ApiError, apiRequest } from "@/lib/api/client";
-import type { ClinicalCase, Patient } from "@/lib/api/types";
+import type { AssessmentSummary, ClinicalCase, Patient } from "@/lib/api/types";
+import { assessmentFormLabel } from "@/lib/assessments";
 import { getAppContext } from "@/lib/auth/context";
 import { caseStatusLabel } from "@/lib/clinical";
 import { formatDate, formatIsoDate } from "@/lib/format";
+
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
 
 export const metadata: Metadata = {
   title: "Paciente",
@@ -43,6 +54,21 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
       notFound();
     }
     throw error;
+  }
+
+  let assessments: AssessmentSummary[] = [];
+  let assessmentsUnavailable = false;
+  try {
+    assessments = await apiRequest<AssessmentSummary[]>(
+      `/organizations/${activeMembership.organization_id}/assessments?patient_id=${id}`,
+      { token: accessToken },
+    );
+  } catch (error) {
+    if (error instanceof ApiError && error.status >= 500) {
+      assessmentsUnavailable = true;
+    } else {
+      throw error;
+    }
   }
 
   return (
@@ -161,6 +187,75 @@ export default async function PatientDetailPage({ params }: { params: Promise<{ 
             <p className="text-xs text-muted-foreground">
               Sem consentimento ativo, a criação de laudo fica bloqueada mesmo com caso aberto.
             </p>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-wrap items-start justify-between gap-3">
+          <div className="space-y-1">
+            <CardTitle>Correções de testes</CardTitle>
+            <CardDescription>
+              Resultados corrigidos vinculados a este paciente, com conversões conferidas no manual.
+            </CardDescription>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/app/assessments/vineland/new?patient_id=${patient.id}`}>
+                <ClipboardCheck aria-hidden="true" />
+                Vineland-3
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/app/assessments/rias2/new?patient_id=${patient.id}`}>
+                <ClipboardCheck aria-hidden="true" />
+                RIAS-2
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link href={`/app/assessments/ravlt/new?patient_id=${patient.id}`}>
+                <ClipboardCheck aria-hidden="true" />
+                RAVLT
+              </Link>
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          {assessmentsUnavailable ? (
+            <p className="text-sm text-muted-foreground">
+              Não foi possível carregar as correções deste paciente neste momento.
+            </p>
+          ) : assessments.length === 0 ? (
+            <p className="text-sm text-muted-foreground">
+              Nenhuma correção registrada. Abra o Vineland-3, o RIAS-2 ou o RAVLT para corrigir um
+              teste deste paciente.
+            </p>
+          ) : (
+            <ul className="space-y-2">
+              {assessments.map((assessment) => (
+                <li
+                  key={assessment.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border px-3 py-2"
+                >
+                  <div className="space-y-0.5">
+                    <Link
+                      href={`/app/assessments/${assessment.id}`}
+                      className="font-medium hover:underline"
+                    >
+                      {assessment.instrument_name}
+                    </Link>
+                    <p className="text-xs text-muted-foreground">
+                      {assessmentFormLabel(assessment.form)} · aplicação em{" "}
+                      {formatIsoDate(assessment.application_date)} ·{" "}
+                      {assessment.primary_score_label} {assessment.primary_score}
+                    </p>
+                  </div>
+                  <Button asChild variant="ghost" size="sm">
+                    <Link href={`/app/assessments/${assessment.id}`}>Abrir</Link>
+                  </Button>
+                </li>
+              ))}
+            </ul>
           )}
         </CardContent>
       </Card>

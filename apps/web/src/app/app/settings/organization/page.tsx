@@ -13,6 +13,9 @@ import { getAppContext } from "@/lib/auth/context";
 import { formatCrp } from "@/lib/validation/crp";
 import { roleLabel } from "@/lib/format";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Organização",
 };
@@ -107,7 +110,7 @@ export default async function OrganizationSettingsPage() {
                     className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
-                      <p className="flex flex-wrap items-center gap-2 font-medium">
+                      <div className="flex flex-wrap items-center gap-2 font-medium">
                         <span className="truncate">
                           {member.full_name ?? member.email.split("@")[0]}
                         </span>
@@ -117,7 +120,7 @@ export default async function OrganizationSettingsPage() {
                         {member.status !== "active" ? (
                           <Badge variant="destructive">{member.status}</Badge>
                         ) : null}
-                      </p>
+                      </div>
                       <p className="truncate text-xs text-muted-foreground">{member.email}</p>
                       <p className="text-xs text-muted-foreground">
                         CRP: {formatCrp(member.crp_number, member.crp_uf)}

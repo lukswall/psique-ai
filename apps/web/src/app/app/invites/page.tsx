@@ -12,6 +12,9 @@ import type { Invite } from "@/lib/api/types";
 import { getAppContext } from "@/lib/auth/context";
 import { formatDate, roleLabel } from "@/lib/format";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Convites",
 };
@@ -87,11 +90,11 @@ export default async function InvitesPage() {
                 >
                   <div className="min-w-0 space-y-1">
                     <p className="truncate font-medium">{invite.email}</p>
-                    <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
                       <Badge variant="secondary">{roleLabel(invite.role)}</Badge>
                       <span>Criado em {formatDate(invite.created_at)}</span>
                       <span>Expira em {formatDate(invite.expires_at)}</span>
-                    </p>
+                    </div>
                   </div>
                   <RevokeInviteButton
                     organizationId={activeMembership.organization_id}

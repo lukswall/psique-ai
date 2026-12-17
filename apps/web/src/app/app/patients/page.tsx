@@ -11,6 +11,9 @@ import type { Patient } from "@/lib/api/types";
 import { getAppContext } from "@/lib/auth/context";
 import { formatIsoDate } from "@/lib/format";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Pacientes",
 };

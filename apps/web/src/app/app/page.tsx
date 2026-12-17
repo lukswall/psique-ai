@@ -17,6 +17,9 @@ import { getAppContext } from "@/lib/auth/context";
 import { firstName, formatDate, roleLabel } from "@/lib/format";
 import { formatCrp } from "@/lib/validation/crp";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Visão geral",
 };
@@ -91,10 +94,10 @@ export default async function AppOverviewPage() {
               <CardDescription>{activeMembership.organization_name}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
-              <p className="flex items-center justify-between gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Seu papel</span>
                 <Badge variant="secondary">{roleLabel(activeMembership.role)}</Badge>
-              </p>
+              </div>
               <p className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Identificador</span>
                 <span className="font-mono text-xs">{activeMembership.organization_slug}</span>

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { ApiError, apiRequest } from "@/lib/api/client";
 import type { MeResponse, MembershipSummary } from "@/lib/api/types";
@@ -16,6 +17,10 @@ export interface AppContext {
 }
 
 export const getMe = cache(async (): Promise<{ me: MeResponse; accessToken: string }> => {
+  // O cliente Supabase usa Date.now() ao carregar a sessão; sem isso o Next
+  // tenta executar a leitura durante o prerender e bloqueia a rota.
+  await connection();
+
   const supabase = await createClient();
   const {
     data: { user },

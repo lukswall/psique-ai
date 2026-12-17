@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAppContext } from "@/lib/auth/context";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Novo paciente",
 };

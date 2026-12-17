@@ -14,6 +14,9 @@ import { getAppContext } from "@/lib/auth/context";
 import { DOCUMENT_SECTION_FIELDS, documentStatusLabel, documentTypeLabel } from "@/lib/clinical";
 import { formatDate, formatIsoDate } from "@/lib/format";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Documento",
 };
@@ -185,21 +188,15 @@ export default async function DocumentDetailPage({ params }: { params: Promise<{
               Editar e criar nova versão
             </CardTitle>
             <CardDescription>
-              Ao salvar, uma nova versão imutável é criada. A versão atual permanece no histórico.
+              Preencha uma etapa por vez. Ao salvar, uma nova versão imutável é criada e a versão
+              atual permanece no histórico.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <details>
-              <summary className="cursor-pointer text-sm font-medium text-primary">
-                Abrir formulário de edição
-              </summary>
-              <div className="pt-4">
-                <DocumentEditForm
-                  organizationId={activeMembership.organization_id}
-                  document={document}
-                />
-              </div>
-            </details>
+            <DocumentEditForm
+              organizationId={activeMembership.organization_id}
+              document={document}
+            />
           </CardContent>
         </Card>
       ) : null}

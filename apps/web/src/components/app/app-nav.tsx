@@ -2,7 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, FileText, LayoutDashboard, Mail, Settings, Users } from "lucide-react";
+import {
+  Building2,
+  ClipboardCheck,
+  FileText,
+  LayoutDashboard,
+  Mail,
+  Settings,
+  Users,
+} from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
@@ -22,6 +30,12 @@ export function AppNav({ isAdmin, hasOrganization }: AppNavProps) {
     ...(hasOrganization
       ? [
           { href: "/app/patients", label: "Pacientes", icon: Users, exact: false },
+          {
+            href: "/app/assessments",
+            label: "Correção de testes",
+            icon: ClipboardCheck,
+            exact: false,
+          },
           {
             href: "/app/settings/organization",
             label: "Organização",

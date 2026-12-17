@@ -286,48 +286,128 @@ describe("CaseForm e CaseStatusActions", () => {
   });
 });
 
-describe("DocumentForm", () => {
-  it("valida seções e campos obrigatórios", async () => {
-    const user = userEvent.setup();
-    render(
-      <DocumentForm
-        organizationId="org-1"
-        caseId="case-1"
-        patientName={patient.full_name}
-        templates={[template]}
-      />,
-    );
+type User = ReturnType<typeof userEvent.setup>;
 
-    await user.click(screen.getByRole("button", { name: "Criar rascunho do laudo" }));
+const FILLED_SECTIONS = [
+  ["Motivo/objetivo", "Motivo sintético."],
+  ["Procedimentos e instrumentos", "Procedimentos sintéticos."],
+  ["Resultados", "Resultados sintéticos."],
+  ["Interpretação", "Interpretação sintética."],
+  ["Conclusão e considerações", "Conclusão sintética."],
+] as const;
+
+async function fillSectionsAndAdvance(user: User) {
+  for (const [label, value] of FILLED_SECTIONS) {
+    await user.type(screen.getByLabelText(label), value);
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+  }
+  await user.click(screen.getByRole("button", { name: "Revisar laudo" }));
+}
+
+async function completeCreateWizard(user: User) {
+  await user.click(screen.getByRole("button", { name: "Avançar" }));
+  await fillSectionsAndAdvance(user);
+  await user.type(screen.getByLabelText("Local"), "São Paulo");
+  await user.type(screen.getByLabelText("Data do documento"), "2026-12-05");
+}
+
+function renderDocumentForm(templates = [template]) {
+  return render(
+    <DocumentForm
+      organizationId="org-1"
+      caseId="case-1"
+      patientName={patient.full_name}
+      templates={templates}
+    />,
+  );
+}
+
+describe("DocumentForm", () => {
+  it("valida o modelo antes de avançar", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm([]);
+
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+
+    expect(screen.getByText("Selecione um modelo de documento.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Revise os campos destacados desta etapa para continuar."),
+    ).toBeInTheDocument();
+    expect(mocks.apiFromBrowser).not.toHaveBeenCalled();
+  });
+
+  it("valida o título opcional quando preenchido", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm();
+
+    await user.type(screen.getByLabelText("Título (opcional)"), "A");
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+
+    expect(screen.getByText("O título deve ter pelo menos 2 caracteres.")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Motivo/objetivo")).not.toBeInTheDocument();
+  });
+
+  it("preenche, avança e volta preservando o conteúdo", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm();
+
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    await user.type(screen.getByLabelText("Motivo/objetivo"), "Motivo sintético.");
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+
+    expect(screen.getByLabelText("Procedimentos e instrumentos")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Voltar" }));
+    expect(screen.getByLabelText("Motivo/objetivo")).toHaveValue("Motivo sintético.");
+
+    await user.click(screen.getByRole("button", { name: "Identificação" }));
+    expect(screen.getByLabelText("Modelo demonstrativo")).toBeInTheDocument();
+  });
+
+  it("impede avançar com uma seção obrigatória vazia", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm();
+
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
 
     expect(screen.getByText("Preencha a seção Motivo/objetivo.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Motivo/objetivo" })).toBeInTheDocument();
+  });
+
+  it("exige local e data na revisão", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm();
+
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    await fillSectionsAndAdvance(user);
+    await user.click(screen.getByRole("button", { name: "Criar rascunho do laudo" }));
+
     expect(screen.getByText("Informe o local do documento.")).toBeInTheDocument();
     expect(screen.getByText("Informe a data do documento.")).toBeInTheDocument();
     expect(mocks.apiFromBrowser).not.toHaveBeenCalled();
   });
 
+  it("revisa uma seção antes de concluir", async () => {
+    const user = userEvent.setup();
+    renderDocumentForm();
+
+    await completeCreateWizard(user);
+    expect(screen.getByRole("heading", { name: "Revisão e fechamento" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Editar Motivo/objetivo" }));
+    expect(screen.getByLabelText("Motivo/objetivo")).toHaveValue("Motivo sintético.");
+
+    await user.click(screen.getByRole("button", { name: "Revisão" }));
+    expect(screen.getByRole("heading", { name: "Revisão e fechamento" })).toBeInTheDocument();
+  });
+
   it("cria o documento e navega para a pré-visualização", async () => {
     mocks.apiFromBrowser.mockResolvedValue(document);
     const user = userEvent.setup();
-    render(
-      <DocumentForm
-        organizationId="org-1"
-        caseId="case-1"
-        patientName={patient.full_name}
-        templates={[template]}
-      />,
-    );
+    renderDocumentForm();
 
-    await user.type(screen.getByLabelText("Motivo/objetivo"), "Motivo sintético.");
-    await user.type(
-      screen.getByLabelText("Procedimentos e instrumentos"),
-      "Procedimentos sintéticos.",
-    );
-    await user.type(screen.getByLabelText("Resultados"), "Resultados sintéticos.");
-    await user.type(screen.getByLabelText("Interpretação"), "Interpretação sintética.");
-    await user.type(screen.getByLabelText("Conclusão e considerações"), "Conclusão sintética.");
-    await user.type(screen.getByLabelText("Local"), "São Paulo");
-    await user.type(screen.getByLabelText("Data do documento"), "2026-12-05");
+    await completeCreateWizard(user);
     await user.click(screen.getByRole("button", { name: "Criar rascunho do laudo" }));
 
     await waitFor(() => {
@@ -352,54 +432,45 @@ describe("DocumentForm", () => {
       new ApiError(409, "consent_required", "Consentimento obrigatório."),
     );
     const user = userEvent.setup();
-    render(
-      <DocumentForm
-        organizationId="org-1"
-        caseId="case-1"
-        patientName={patient.full_name}
-        templates={[template]}
-      />,
-    );
+    renderDocumentForm();
 
-    for (const [label, value] of [
-      ["Motivo/objetivo", "Motivo sintético."],
-      ["Procedimentos e instrumentos", "Procedimentos sintéticos."],
-      ["Resultados", "Resultados sintéticos."],
-      ["Interpretação", "Interpretação sintética."],
-      ["Conclusão e considerações", "Conclusão sintética."],
-      ["Local", "São Paulo"],
-      ["Data do documento", "2026-12-05"],
-    ]) {
-      await user.type(screen.getByLabelText(label), value);
-    }
+    await completeCreateWizard(user);
     await user.click(screen.getByRole("button", { name: "Criar rascunho do laudo" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Consentimento obrigatório.");
   });
 
   it("não tem violações críticas de acessibilidade", async () => {
-    const { container } = render(
-      <DocumentForm
-        organizationId="org-1"
-        caseId="case-1"
-        patientName={patient.full_name}
-        templates={[template]}
-      />,
-    );
+    const user = userEvent.setup();
+    const { container } = renderDocumentForm();
 
+    expect(await axe(container)).toHaveNoViolations();
+
+    await user.click(screen.getByRole("button", { name: "Avançar" }));
+    await fillSectionsAndAdvance(user);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
 
 describe("DocumentEditForm", () => {
-  it("salva nova versão e confirma", async () => {
+  it("abre preenchido e salva nova versão", async () => {
     mocks.apiFromBrowser.mockResolvedValue(document);
     const user = userEvent.setup();
     render(<DocumentEditForm organizationId="org-1" document={document} />);
 
+    expect(screen.getByLabelText("Título (opcional)")).toHaveValue(document.title);
+
+    await user.click(screen.getByRole("button", { name: "Motivo" }));
     const motivo = screen.getByLabelText("Motivo/objetivo");
+    expect(motivo).toHaveValue("Motivo sintético.");
+
     await user.clear(motivo);
     await user.type(motivo, "Motivo revisado.");
+    await user.click(screen.getByRole("button", { name: "Revisão" }));
+
+    expect(screen.getByLabelText("Local")).toHaveValue("São Paulo");
+    expect(screen.getByLabelText("Data do documento")).toHaveValue("2026-12-05");
+
     await user.click(screen.getByRole("button", { name: "Salvar nova versão" }));
 
     expect(await screen.findByText(/Nova versão salva/)).toBeInTheDocument();
@@ -408,6 +479,8 @@ describe("DocumentEditForm", () => {
       body: expect.objectContaining({
         title: document.title,
         content: expect.objectContaining({
+          place: "São Paulo",
+          date: "2026-12-05",
           sections: expect.objectContaining({ motivo: "Motivo revisado." }),
         }),
       }),
@@ -421,6 +494,7 @@ describe("DocumentEditForm", () => {
     const user = userEvent.setup();
     render(<DocumentEditForm organizationId="org-1" document={document} />);
 
+    await user.click(screen.getByRole("button", { name: "Revisão" }));
     await user.click(screen.getByRole("button", { name: "Salvar nova versão" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("O caso precisa estar aberto.");

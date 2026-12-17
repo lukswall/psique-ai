@@ -11,6 +11,9 @@ import { ApiError, apiRequest } from "@/lib/api/client";
 import type { ClinicalCase, DocumentTemplate, Patient } from "@/lib/api/types";
 import { getAppContext } from "@/lib/auth/context";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Novo laudo",
 };
@@ -108,10 +111,10 @@ export default async function NewDocumentPage({
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>Conteúdo do laudo</CardTitle>
+            <CardTitle>Etapas do laudo</CardTitle>
             <CardDescription>
-              As seções abaixo são snapshots imutáveis por versão. A IA não escreve nem assina o
-              documento.
+              Preencha uma etapa por vez. O rascunho é criado ao final, como snapshot imutável por
+              versão. A IA não escreve nem assina o documento.
             </CardDescription>
           </CardHeader>
           <CardContent>

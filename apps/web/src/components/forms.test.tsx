@@ -700,6 +700,7 @@ describe("AppNav", () => {
     expect(screen.getByRole("link", { name: "Convites" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Organização" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Pacientes" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Correção de testes" })).toBeInTheDocument();
     expect(screen.getByText("Documentos").closest('[aria-disabled="true"]')).not.toBeNull();
   });
 
@@ -720,6 +721,16 @@ describe("AppNav", () => {
     render(<AppNav isAdmin hasOrganization />);
 
     expect(screen.getByRole("link", { name: "Organização" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("marca a rota de correção de testes", () => {
+    mocks.pathname.value = "/app/assessments";
+    render(<AppNav isAdmin hasOrganization />);
+
+    expect(screen.getByRole("link", { name: "Correção de testes" })).toHaveAttribute(
       "aria-current",
       "page",
     );

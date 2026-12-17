@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { caseStatusLabel, documentStatusLabel, documentTypeLabel } from "./clinical";
 import {
   todayIso,
+  validateAssessmentDate,
   validateBirthDate,
   validateCaseTitle,
   validateDocumentDate,
   validateDocumentSection,
+  validateDocumentTitle,
   validateOptionalEmail,
   validatePatientName,
   validatePlace,
@@ -40,6 +42,14 @@ describe("validação clínica", () => {
     expect(validateCaseTitle("Avaliação inicial")).toBeNull();
   });
 
+  it("valida título opcional do documento", () => {
+    expect(validateDocumentTitle("")).toBeNull();
+    expect(validateDocumentTitle("  ")).toBeNull();
+    expect(validateDocumentTitle("A")).toBe("O título deve ter pelo menos 2 caracteres.");
+    expect(validateDocumentTitle("A".repeat(201))).toMatch(/200/);
+    expect(validateDocumentTitle("Laudo sintético")).toBeNull();
+  });
+
   it("valida seções e local do documento", () => {
     expect(validateDocumentSection("Motivo", "  ")).toBe("Preencha a seção Motivo.");
     expect(validateDocumentSection("Motivo", "x".repeat(20_001))).toMatch(/20 mil/);
@@ -56,6 +66,18 @@ describe("validação clínica", () => {
       "A data do documento não pode estar no futuro.",
     );
     expect(validateDocumentDate("2026-12-05")).toBeNull();
+  });
+
+  it("valida data da aplicação do teste", () => {
+    expect(validateAssessmentDate("")).toBe("Informe a data da aplicação.");
+    expect(validateAssessmentDate("1999-12-31")).toBe("Data da aplicação inválida.");
+    expect(validateAssessmentDate("2999-01-01")).toBe(
+      "A data da aplicação não pode estar no futuro.",
+    );
+    expect(validateAssessmentDate("2019-01-01", "2020-01-01")).toBe(
+      "A data da aplicação não pode ser anterior ao nascimento.",
+    );
+    expect(validateAssessmentDate("2026-12-05", "2018-09-15")).toBeNull();
   });
 });
 

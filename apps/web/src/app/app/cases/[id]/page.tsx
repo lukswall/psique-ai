@@ -13,6 +13,9 @@ import { getAppContext } from "@/lib/auth/context";
 import { caseStatusLabel, documentStatusLabel, documentTypeLabel } from "@/lib/clinical";
 import { formatDate } from "@/lib/format";
 
+// Página autenticada: depende de sessão e API por requisição.
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Caso",
 };

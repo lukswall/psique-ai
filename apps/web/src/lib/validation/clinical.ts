@@ -44,6 +44,20 @@ export function validateCaseTitle(value: string): string | null {
   return null;
 }
 
+export function validateDocumentTitle(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return null;
+  }
+  if (trimmed.length < 2) {
+    return "O título deve ter pelo menos 2 caracteres.";
+  }
+  if (trimmed.length > 200) {
+    return "O título deve ter no máximo 200 caracteres.";
+  }
+  return null;
+}
+
 export function validateDocumentSection(label: string, value: string): string | null {
   if (!value.trim()) {
     return `Preencha a seção ${label}.`;
@@ -73,6 +87,22 @@ export function validateDocumentDate(value: string): string | null {
   }
   if (value < "2000-01-01") {
     return "Data do documento inválida.";
+  }
+  return null;
+}
+
+export function validateAssessmentDate(value: string, birthDate?: string): string | null {
+  if (!value) {
+    return "Informe a data da aplicação.";
+  }
+  if (value > todayIso()) {
+    return "A data da aplicação não pode estar no futuro.";
+  }
+  if (value < "2000-01-01") {
+    return "Data da aplicação inválida.";
+  }
+  if (birthDate && value < birthDate) {
+    return "A data da aplicação não pode ser anterior ao nascimento.";
   }
   return null;
 }
