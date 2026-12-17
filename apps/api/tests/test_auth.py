@@ -49,6 +49,7 @@ def build_token(
     issuer: str = ISSUER,
     audience: str = "authenticated",
     expires_in: int = 300,
+    issued_in: int = 0,
     metadata: dict[str, object] | None = None,
 ) -> str:
     now = datetime.now(UTC)
@@ -56,7 +57,7 @@ def build_token(
         "sub": subject or str(uuid.uuid4()),
         "aud": audience,
         "iss": issuer,
-        "iat": now,
+        "iat": now + timedelta(seconds=issued_in),
         "exp": now + timedelta(seconds=expires_in),
         "role": "authenticated",
     }
@@ -90,13 +91,24 @@ def test_verify_valid_token(
 def test_verify_rejects_expired_token(
     verifier: TokenVerifier, private_key: ec.EllipticCurvePrivateKey
 ) -> None:
-    token = build_token(private_key, expires_in=-10)
+    token = build_token(private_key, expires_in=-120)
 
     with pytest.raises(ApiError) as exc:
         verifier.verify(token)
 
     assert exc.value.status_code == 401
     assert exc.value.code == "unauthenticated"
+
+
+def test_verify_accepts_small_clock_skew(
+    verifier: TokenVerifier, private_key: ec.EllipticCurvePrivateKey
+) -> None:
+    token = build_token(private_key, issued_in=15)
+
+    user = verifier.verify(token)
+
+    assert isinstance(user, AuthUser)
+    assert user.email == "ana@example.com"
 
 
 @pytest.mark.parametrize(

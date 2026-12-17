@@ -15,6 +15,8 @@ from app.core.errors import ApiError
 bearer_scheme = HTTPBearer(auto_error=False)
 
 ALLOWED_ALGORITHMS = ("ES256", "RS256")
+# Pequena tolerância para relógios locais atrasados em relação ao Supabase.
+JWT_LEEWAY_SECONDS = 60
 
 
 @dataclass(frozen=True)
@@ -50,6 +52,7 @@ class TokenVerifier:
                 algorithms=list(ALLOWED_ALGORITHMS),
                 audience=self._settings.supabase_jwt_aud,
                 issuer=self._settings.supabase_issuer,
+                leeway=JWT_LEEWAY_SECONDS,
                 options={"require": ["exp", "iat", "sub", "aud", "iss"]},
             )
         except (jwt.PyJWTError, PyJWKClientError) as exc:
