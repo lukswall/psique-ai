@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-**Sprint 1 e Sprint 2 concluídos e mergeados no `main`; o laudo por etapas e a correção de testes (Vineland-3, RIAS-2 e RAVLT) estão implementados localmente, aguardando validação visual e commit.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente seguem estáveis. O Sprint 2 adiciona pacientes, consentimento, casos e uma fatia fina do motor de documentos com laudo demonstrativo DOCX/PDF, mergeado em `967501d` (PR #16).
+**Sprint 1 e Sprint 2 concluídos e mergeados no `main`; o laudo por etapas e a correção de testes (Vineland-3, RIAS-2 e RAVLT) estão implementados e publicados no `main` em 17/12/2026, aguardando validação visual no navegador.** Identidade, organização, papéis, convites, CRP, RLS e o frontend correspondente seguem estáveis. O Sprint 2 adiciona pacientes, consentimento, casos e uma fatia fina do motor de documentos com laudo demonstrativo DOCX/PDF, mergeado em `967501d` (PR #16).
 
 A suíte web está em **210 testes passando** com **95,83% statements / 90,81% branches / 96,37% functions / 95,9% lines**. A suíte do backend está em **136 testes passando + 50 pulados** na execução local sem `TEST_DATABASE_URL` (os testes de integração com PostgreSQL são executados no CI); as regras críticas novas têm 94% em `schemas.py`, 97% em `scoring.py`, 100% em `constants.py` e 89% em `ravlt_norms.py`. O build de produção do Next.js compila 24 rotas. O Sprint 1 foi mergeado no `main` em `5bb8df3` (PR #14); o hardening do CI entrou pelo PR #15 (`12a382c`), seguido dos PRs #10, #11 e #13 do Dependabot em 05/12/2026.
 
@@ -115,7 +115,15 @@ A suíte web está em **210 testes passando** com **95,83% statements / 90,81% b
 - A paridade foi validada com os valores em cache das amostras extraídas; casos sintéticos adicionais de conferência com a planilha ainda devem ser incorporados antes de produção.
 - Os testes automatizados usam apenas a fixture sintética `tests/synthetic_ravlt.py`; a fixture web `apps/web/src/test/ravlt-fixture.ts` também foi sanitizada e não contém séries ou metadados reais da planilha.
 - O wizard, o detalhe, a curva de aprendizagem e os downloads PNG/CSV do RAVLT ainda não foram validados visualmente no navegador.
-- Sem commit/PR; alterações permanecem locais.
+- Publicado no `main` em 17/12/2026; validação visual no navegador ainda pendente.
+
+### Publicação no GitHub (17/12/2026)
+
+- Push realizado para `origin/main` em `lukswall/psique-ai`: `5cd70b8` (`chore: ignore licensed clinical assessment materials`), `82f1c15` (`fix(auth): tolerate small clock skew in JWT validation`), `5598e68` (`feat(api): add multi-instrument assessment scoring and persistence`), `a7f02e7` (`feat(auth): add development-only auto-login option`), `5e5e65a` (`feat(web): add assessment corrections, RAVLT export and stepped report wizard`) e `71d04a9` (`docs: document assessment corrections, RAVLT rules and test status`), seguido do commit desta atualização de documentação.
+- Confirmado que `RAVLT.xlsx`, `apps/api/app/modules/assessments/data/ravlt_norms.json` e `apps/api/scripts/extract_ravlt_norms.py` **não** estão versionados: permanecem apenas no ambiente local e são bloqueados pelo `.gitignore`. Os testes de RAVLT usam a fixture sintética `apps/api/tests/synthetic_ravlt.py`; a fixture web `apps/web/src/test/ravlt-fixture.ts` foi sanitizada.
+- O repositório permanece **público** por decisão explícita do usuário; nenhuma licença proprietária foi adicionada e a visibilidade não foi alterada. Como repositório público permite clonagem, a proteção contra cópia depende de licença/termos e da manutenção dos dados normativos licenciados fora do Git.
+- Permanecem nas fontes e na documentação rótulos, funções cognitivas, fórmulas e descrições de anomalias derivadas da planilha (sem tabelas normativas ou séries de referência); revisar antes de eventual produção ou mudança de licenciamento.
+- A suíte de integração local completa segue com falhas pré-existentes causadas pelo estado do banco de desenvolvimento (dados sintéticos antigos e função `app.create_organization` desatualizada); o CI executa a suíte de integração com PostgreSQL limpo.
 
 ### Acesso local de desenvolvimento (temporário)
 
