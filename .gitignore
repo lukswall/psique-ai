@@ -42,6 +42,14 @@ data/
 tmp/
 uploads/
 
+# Licensed clinical material (never commit workbooks or extracted norm tables)
+*.xlsx
+*.xls
+*.xlsm
+*.xlsb
+apps/api/app/modules/assessments/data/
+apps/api/scripts/extract_ravlt_norms.py
+
 # Supabase
 supabase/.branches
 supabase/.temp
