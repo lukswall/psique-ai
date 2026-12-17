@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.v1.routes import (
+    assessments,
     cases,
     documents,
     health,
@@ -17,4 +18,5 @@ api_router.include_router(organizations.router)
 api_router.include_router(invites.router)
 api_router.include_router(patients.router)
 api_router.include_router(cases.router)
+api_router.include_router(assessments.router)
 api_router.include_router(documents.router)

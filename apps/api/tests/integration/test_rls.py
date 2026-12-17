@@ -25,13 +25,20 @@ def test_all_tenant_tables_have_rls_enabled(db: Session) -> None:
             """
             select relname, relrowsecurity
             from pg_class
-            where relname in ('organizations', 'users', 'memberships', 'invites', 'audit_events')
+            where relname in (
+                'organizations',
+                'users',
+                'memberships',
+                'invites',
+                'audit_events',
+                'assessments'
+            )
             order by relname
             """
         )
     ).all()
 
-    assert len(rows) == 5
+    assert len(rows) == 6
     assert all(enabled for _, enabled in rows)
 
 
