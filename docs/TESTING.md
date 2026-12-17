@@ -12,16 +12,18 @@
 | E2E | Playwright | Jornadas críticas no staging | Planejado |
 | IA | Pytest + mocks | Schema, injeção, evidências e regressão | Futuro |
 
-## 2. Estado atual (Sprints 1 e 2)
+## 2. Estado atual
 
 | Suíte | Testes | Cobertura |
 |---|---|---|
-| Web (`vitest`) | 130 em 18 arquivos | 96,24% statements, 90,97% branches, 94,80% functions, 96,73% lines |
-| API (`pytest`) | 127 passando + 1 pulado (PDF no Windows) | 95,01% statements |
+| Web (`vitest`) | 210 em 24 arquivos | 95,83% statements, 90,81% branches, 96,37% functions, 95,9% lines |
+| API (`pytest`) | 136 passando + 50 pulados sem `TEST_DATABASE_URL`; integração com PostgreSQL executada no CI | 94% em `schemas.py`, 97% em `scoring.py`, 100% em `constants.py`, 89% em `ravlt_norms.py` (gate de 80% no CI) |
 
-- Os testes de RLS usam dois usuários sintéticos e cobrem isolamento entre organizações, convites, papéis, auditoria e as seis tabelas clínicas do Sprint 2.
+- Os testes de RLS usam dois usuários sintéticos e cobrem isolamento entre organizações, convites, papéis, auditoria, as seis tabelas clínicas do Sprint 2 e `assessments`.
 - O frontend exclui da cobertura a composição server-side e o glue de framework: `src/app/**/page.tsx`, layouts, `error.tsx`, `src/proxy.ts` e clientes de servidor/Supabase. Fluxos de cliente, regras puras e componentes são testados.
 - Sprint 2 cobre: validação de paciente/caso/laudo, consentimento, criação e edição versionada, exportação DOCX/PDF, cabeçalhos de download, erros `403`/`409`/`503` e axe nos formulários clínicos.
+- O laudo por etapas cobre validação por etapa, navegação para frente/volta, revisão final, edição de bloco e axe no formulário em etapas.
+- A correção de testes cobre Vineland-3, RIAS-2 e RAVLT (incluindo exportação PNG/CSV). Os testes de RAVLT usam apenas uma fixture normativa sintética (`tests/synthetic_ravlt.py`); nenhuma planilha ou tabela normativa licenciada é versionada no repositório.
 - O teste de PDF é pulado localmente quando o WeasyPrint não encontra Pango; no CI Linux as bibliotecas de sistema são instaladas e o teste roda.
 - Comandos:
 
